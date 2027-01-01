@@ -1,0 +1,27 @@
+diff --git a/src/match.c b/src/match.c
+index d1be0594..2108ab44 100644
+--- a/src/match.c
++++ b/src/match.c
+@@ -2244,7 +2244,12 @@ void mm_fill_bots(void)
+ 	// real player rather than forming lopsided teams before they arrive.
+ 	while (total < needed && guard++ < 8)
+ 	{
+-		FrogbotsAddbot(skill, "", false);  // "" => auto-balance team
++		int side = 0;
++		for (p = world; (p = find_plr(p));)
++		{
++			side += streq(getteam(p), "red") ? 1 : streq(getteam(p), "blue") ? -1 : 0;
++		}
++		FrogbotsAddbot(skill, side > 0 ? "blue" : "red", false);  // a team in a duel too: the series counts by it
+ 		total++;
+ 	}
+ #endif
+@@ -2282,7 +2287,7 @@ static int mm_human_count(void)
+ 	gedict_t *p;
+ 	for (p = world; (p = find_plr(p));)
+ 	{
+-		if (!p->isBot)
++		if (!p->isBot || (int) cvar("k_mm_bots") > 0)
+ 		{
+ 			humans++;
+ 		}

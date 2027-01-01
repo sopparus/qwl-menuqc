@@ -1,0 +1,326 @@
+diff --git a/src/cl_demo.c b/src/cl_demo.c
+index 61a0604..c319238 100644
+--- a/src/cl_demo.c
++++ b/src/cl_demo.c
+@@ -3939,6 +3939,7 @@ static void CL_DemoPlaybackInit(void)
+ 	Netchan_Setup(NS_CLIENT, &cls.netchan, net_from, 0, 0);
+ 	cls.state		= ca_demostart;
+ 	cls.demotime	= 0;
++	fprintf(stderr, "RIG demostart real %f frame %d\n", cls.realtime, cls.framecount);
+ 	demostarttime	= -1.0;
+ 	olddemotime		= 0;
+ 	nextdemotime	= 0;
+diff --git a/src/cl_ents.c b/src/cl_ents.c
+index 96e929f..3e9fa9d 100644
+--- a/src/cl_ents.c
++++ b/src/cl_ents.c
+@@ -1174,6 +1174,7 @@ void CL_ParsePacketEntities (qbool delta)
+ 	int maxentities = MAX_MVD_PACKET_ENTITIES; // allow as many as we can handle
+ 	qbool copy = (cls.netchan.incoming_sequence == 0 && cls.mvdplayback);
+ 
++	{ static int rig_n; if (cls.state == ca_onserver && rig_n++ < 8) fprintf(stderr, "RIG ents delta %d demotime %f packettime %f in %d out %d\n", delta, cls.demotime, cls.demopackettime, cls.netchan.incoming_sequence, cls.netchan.outgoing_sequence); }
+ 	newpacket = cls.netchan.incoming_sequence & UPDATE_MASK;
+ 	newp = &cl.frames[newpacket].packet_entities;
+ 	cl.frames[newpacket].invalid = false;
+@@ -1385,6 +1386,7 @@ void CL_ParsePacketEntities (qbool delta)
+ 
+ 	if (cls.state == ca_onserver) {
+ 		// we can now render a frame
++		fprintf(stderr, "RIG entities ok demotime %f\n", cls.demotime);
+ 		CL_MakeActive();
+ 	}
+ }
+diff --git a/src/cl_main.c b/src/cl_main.c
+index e094c12..9906803 100644
+--- a/src/cl_main.c
++++ b/src/cl_main.c
+@@ -416,6 +416,7 @@ int CL_ClientState (void)
+ 	return cls.state;
+ }
+ 
++extern double nextdemotime;
+ void CL_MakeActive(void) 
+ {
+ #ifdef DEBUG_MEMORY_ALLOCATIONS
+@@ -435,6 +436,7 @@ void CL_MakeActive(void)
+ 	{
+ 		host_skipframe = true;
+ 		demostarttime = cls.demotime;
++		fprintf(stderr, "RIG active demotime %f nextdemotime %f real %f frame %d\n", cls.demotime, nextdemotime, cls.realtime, cls.framecount);
+ 	}
+ 
+ 	if (key_dest == key_startupdemo_game) {
+diff --git a/src/csqc_client.c b/src/csqc_client.c
+index 95f0a9b..9e8737e 100644
+--- a/src/csqc_client.c
++++ b/src/csqc_client.c
+@@ -19,6 +19,7 @@ PR1VM_UnLoad and removal of the commands.
+ #include "pmove.h"
+ #include "qsound.h"
+ #include "common_draw.h"
++#include "tr_types.h"
+ #include "r_texture.h"
+ #include "r_matrix.h"
+ #include "gl_model.h"
+@@ -1332,6 +1333,35 @@ void CSQC_Client_DrawFill(float x, float y, float w, float h, int r, int g, int
+ 	Draw_AlphaFillRGBFloat(x, y, w, h, CSQC_Client_Color(r, g, b, alpha));
+ }
+ 
++// the review's rig: each picture asked for and not there, told once
++static void Rig_Missing(const char *name)
++{
++	static char seen[1024][80];
++	static int n;
++	int i;
++	if (!getenv("QWL_RIG")) return;
++	for (i = 0; i < n; i++) if (!strncmp(seen[i], name, 79)) return;
++	if (n < 1024) strlcpy(seen[n++], name, 80);
++	fprintf(stderr, "RIG missing %s\n", name);
++}
++
++// ...and how much each is shrunk or stretched, in real pixels: every scale once (QWL_SCALES)
++static void Rig_Scale(const char *name, float sx, float sy, int w, int h)
++{
++	static char seen[8192][64];
++	static int n, on = -1;
++	char key[64];
++	int i;
++	if (on < 0) on = getenv("QWL_SCALES") != NULL;
++	if (!on) return;
++	sx = fabs(sx) * glConfig.vidWidth / vid.width; sy = fabs(sy) * glConfig.vidHeight / vid.height;
++	snprintf(key, sizeof(key), "%.2f %.2f %s", sx, sy, name);
++	for (i = 0; i < n; i++) if (!strcmp(seen[i], key)) return;
++	if (n >= 8192) return;
++	strlcpy(seen[n++], key, sizeof(seen[0]));
++	fprintf(stderr, "RIG scale %.3f %.3f %d %d %s\n", sx, sy, w, h, name);
++}
++
+ qbool CSQC_Client_DrawPic(float x, float y, float w, float h, const char *name, int r, int g, int b, float alpha)
+ {
+ 	mpic_t *pic;
+@@ -1342,6 +1372,7 @@ qbool CSQC_Client_DrawPic(float x, float y, float w, float h, const char *name,
+ 	}
+ 	pic = Draw_CachePicSafe(name, false, false);
+ 	if (!pic) {
++		Rig_Missing(name);
+ 		return false;
+ 	}
+ 	if (MenuQC_DrawBlocked()) {
+@@ -1369,6 +1400,7 @@ qbool CSQC_Client_DrawPic(float x, float y, float w, float h, const char *name,
+ 	}
+ 	sx = w / (float)pic->width;
+ 	sy = h / (float)pic->height;
++	Rig_Scale(name, sx, sy, pic->width, pic->height);
+ 	srcx = (dx - x) / sx;
+ 	srcy = (dy - y) / sy;
+ 	srcw = dw / sx;
+@@ -1387,6 +1419,7 @@ void CSQC_Client_DrawSubPic(float x, float y, float w, float h, const char *name
+ 	}
+ 	pic = Draw_CachePicSafe(name, false, false);
+ 	if (!pic) {
++		Rig_Missing(name);
+ 		return;
+ 	}
+ 	// #328: srcpos/srcsize are normalized (0..1) texture coordinates.
+@@ -1415,6 +1448,7 @@ void CSQC_Client_DrawSubPic(float x, float y, float w, float h, const char *name
+ 	}
+ 	ssx = w / srcw;
+ 	ssy = h / srch;
++	Rig_Scale(name, ssx, ssy, pic->width, pic->height);
+ 	nsx = srcx + ((dx - x) / w) * srcw;
+ 	nsy = srcy + ((dy - y) / h) * srch;
+ 	nsw = (dw / w) * srcw;
+diff --git a/src/menuqc.c b/src/menuqc.c
+index 9d4ffe2..4122bc3 100644
+--- a/src/menuqc.c
++++ b/src/menuqc.c
+@@ -102,6 +102,8 @@ static void MenuQC_HostPrint(pr1vm_t *vm, const char *msg)
+ static void MenuQC_HostError(pr1vm_t *vm, const char *msg)
+ {
+ 	Con_Printf("MenuQC program error: %s\n", msg);
++	fprintf(stderr, "MENUQC ERROR: %s\n", msg);
++	if (vm && vm->xfunction) { int i; vm->stack[vm->depth].f = vm->xfunction; for (i = vm->depth; i > 0; i--) if (vm->stack[i].f) fprintf(stderr, "  FN %d\n", (int)(vm->stack[i].f - vm->functions)); }
+ 	s_menu.failed = true;
+ 	// Unwind to the outermost call; the call path unloads the module.
+ 	if (vm && vm->abortbuf_valid && vm->abortbuf) {
+@@ -531,17 +533,94 @@ static void MenuQC_SendPointer(void)
+ 
+ static void MenuQC_DeliverPaste(void);
+ 
++// --- the review's rig (QWL_RIG set): console lines from stdin, and what the module costs
++#include <fcntl.h>
++#include <time.h>
++#include <unistd.h>
++static struct { double sum, max; int n; } rig_cost[2];      // 0: the answers of the web; 1: m_draw
++static double Rig_Now(void) { struct timespec t; clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t); return t.tv_sec * 1e3 + t.tv_nsec / 1e6; }
++static void Rig_Add(int k, double t0) { double d = Rig_Now() - t0; rig_cost[k].sum += d; rig_cost[k].n++; if (d > rig_cost[k].max) rig_cost[k].max = d; }
++static void Rig_Frame(void)
++{
++	static int on = -1;
++	static char line[4096];
++	static int n;
++	char c;
++	if (on < 0) { extern int prctl(int, ...); on = getenv("QWL_RIG") != NULL; if (on) prctl(0x59616d61, -1L, 0, 0, 0); if (on) fcntl(0, F_SETFL, fcntl(0, F_GETFL) | O_NONBLOCK); }
++	if (!on) return;
++	while (read(0, &c, 1) == 1) {
++		if (c != '\n') { if (n < (int)sizeof(line) - 2) line[n++] = c; continue; }
++		line[n] = 0; n = 0;
++		if (!strncmp(line, "@perf", 5)) {
++			fprintf(stderr, "RIG perf %s web %d %.3f %.3f draw %d %.3f %.3f\n", line + 5, rig_cost[0].n, rig_cost[0].n ? rig_cost[0].sum / rig_cost[0].n : 0, rig_cost[0].max, rig_cost[1].n, rig_cost[1].n ? rig_cost[1].sum / rig_cost[1].n : 0, rig_cost[1].max);
++			memset(rig_cost, 0, sizeof(rig_cost));
++		}
++		else if (!strncmp(line, "@prof", 5) && s_menu.loaded) {      // statements since the last asking, by function
++			pr1vm_t *vm = &s_menu.vm;
++			int i, k, best, total = 0;
++			for (i = 0; i < vm->progs->numfunctions; i++) total += vm->functions[i].profile;
++			fprintf(stderr, "RIG prof total %d draws %d\n", total, rig_cost[1].n);
++			for (k = 0; k < 28; k++) {
++				for (best = 0, i = 1; i < vm->progs->numfunctions; i++) if (vm->functions[i].profile > vm->functions[best].profile) best = i;
++				if (!vm->functions[best].profile) break;
++				fprintf(stderr, "RIG prof %d FN %d\n", vm->functions[best].profile, best);
++				vm->functions[best].profile = 0;
++			}
++			for (i = 0; i < vm->progs->numfunctions; i++) vm->functions[i].profile = 0;
++		}
++		else if (!strncmp(line, "@bi", 3) && s_menu.loaded) {      // the builtins it's compiled to call that this client hasn't got
++			pr1vm_t *vm = &s_menu.vm;
++			int i, n = 0;
++			for (i = 1; i < vm->progs->numfunctions; i++) {
++				int k = -vm->functions[i].first_statement;
++				if (k < 0) continue;
++				n++;
++				if (!k || k >= vm->numbuiltins || !vm->builtins[k]) fprintf(stderr, "RIG nobi %d %s\n", k, PR1VM_GetString(vm, vm->functions[i].s_name));
++			}
++			fprintf(stderr, "RIG bi of %d\n", n);
++		}
++		else if (!strncmp(line, "@cov", 4) && s_menu.loaded) {      // the functions that have run since it was loaded (or since @prof)
++			pr1vm_t *vm = &s_menu.vm;
++			int i, n = 0;
++			for (i = 1; i < vm->progs->numfunctions; i++) if (vm->functions[i].first_statement > 0) { n++; if (vm->functions[i].profile) fprintf(stderr, "RIG ran %d\n", i); }
++			fprintf(stderr, "RIG cov of %d\n", n);
++		}
++		else if (!strncmp(line, "@g ", 3) && s_menu.loaded) {      // a global's value, by name (an array's: name#index)
++			pr1vm_t *vm = &s_menu.vm;
++			char *q = strchr(line, '#');
++			int i, k = q ? atoi(q + 1) : 0;
++			if (q) *q = 0;
++			for (i = 0; i < vm->progs->numglobaldefs; i++) if (!strcmp(PR1VM_GetString(vm, vm->globaldefs[i].s_name), line + 3)) break;
++			if (i == vm->progs->numglobaldefs) fprintf(stderr, "RIG g %s ?\n", line + 3);
++			else {
++				int o = vm->globaldefs[i].ofs + k, ty = vm->globaldefs[i].type & ~DEF_SAVEGLOBAL;
++				if (ty == ev_string) fprintf(stderr, "RIG g %s = '%s'\n", line + 3, CSQC_Client_GetString(vm, ((int *)vm->globals)[o]));
++				else fprintf(stderr, "RIG g %s = %g\n", line + 3, vm->globals[o]);
++			}
++		}
++		else if (!strncmp(line, "@min", 4)) { extern qbool Minimized, scr_skipupdate; Minimized = atoi(line + 4) != 0; if (!Minimized) scr_skipupdate = 0; fprintf(stderr, "RIG min %d\n", Minimized); }
++		else if (line[0] == '@') fprintf(stderr, "RIG %s loaded %d state %d map %s\n", line + 1, s_menu.loaded, cls.state, host_mapname.string);
++		else { Cbuf_AddText(line); Cbuf_AddText("\n"); }
++	}
++}
++
++
+ void MenuQC_Frame(void)
+ {
+ 	byte *data;
+ 	int size = 0;
+ 	qbool same;
+ 
++	double rig_t;
++
++	Rig_Frame();
+ 	s_menu.ruleset_reloads = 0;
+ 	if (s_menu.paste) {
+ 		MenuQC_DeliverPaste();
+ 	}
++	rig_t = Rig_Now();
+ 	MenuQC_WebFrame();
++	Rig_Add(0, rig_t);
+ 	if (s_gamedir_changed) {
+ 		s_gamedir_changed = false;
+ 		data = FS_LoadInstalledGameFile(MENUQC_PROGS, &size, NULL);
+@@ -566,23 +645,6 @@ void MenuQC_Draw(void)
+ 	if (!s_menu.loaded || s_menu.failed || s_menu.executing || !s_menu.func_draw) {
+ 		return;
+ 	}
+-	if (s_menu.draw_pixel_sizes) {
+-		vm->globals[OFS_PARM0 + 0] = glConfig.vidWidth;
+-		vm->globals[OFS_PARM0 + 1] = 0;
+-		vm->globals[OFS_PARM0 + 2] = 0;
+-		vm->globals[OFS_PARM1 + 0] = glConfig.vidHeight;
+-		vm->globals[OFS_PARM1 + 1] = 0;
+-		vm->globals[OFS_PARM1 + 2] = 0;
+-	}
+-	else {
+-		vm->globals[OFS_PARM0 + 0] = vid.width;
+-		vm->globals[OFS_PARM0 + 1] = vid.height;
+-		vm->globals[OFS_PARM0 + 2] = 0;
+-		vm->globals[OFS_PARM1 + 0] = glConfig.vidWidth;
+-		vm->globals[OFS_PARM1 + 1] = glConfig.vidHeight;
+-		vm->globals[OFS_PARM1 + 2] = 0;
+-	}
+-
+ 	// Disconnected, the console under the module is covered as under a built-in page.
+ 	if (MenuQC_HasKeys() && SCR_NEED_CONSOLE_BACKGROUND) {
+ 		Draw_ConsoleBackground(scr_con_current);
+@@ -592,7 +654,31 @@ void MenuQC_Draw(void)
+ 	memset(&clip, 0, sizeof(clip));
+ 	CSQC_Client_SwapClipArea(&clip);
+ 	s_menu.drawing = true;
+-	MenuQC_Run(s_menu.func_draw, NULL);
++	{      // QWL_RIG_LOOP=n: drawn n times a frame, so its caches are as warm as at a thousand frames a second
++		static int loop = -1;
++		int i;
++		double rig_t;
++		if (loop < 0) loop = getenv("QWL_RIG_LOOP") ? max(1, atoi(getenv("QWL_RIG_LOOP"))) : 1;
++		for (i = 0; i < loop && s_menu.loaded && !s_menu.failed; i++) {      // (the sizes set each time: a call leaves its own things in the parameters)
++			if (s_menu.draw_pixel_sizes) {
++				vm->globals[OFS_PARM0 + 0] = glConfig.vidWidth;
++				vm->globals[OFS_PARM0 + 1] = 0;
++				vm->globals[OFS_PARM0 + 2] = 0;
++				vm->globals[OFS_PARM1 + 0] = glConfig.vidHeight;
++				vm->globals[OFS_PARM1 + 1] = 0;
++				vm->globals[OFS_PARM1 + 2] = 0;
++			}
++			else {
++				vm->globals[OFS_PARM0 + 0] = vid.width;
++				vm->globals[OFS_PARM0 + 1] = vid.height;
++				vm->globals[OFS_PARM0 + 2] = 0;
++				vm->globals[OFS_PARM1 + 0] = glConfig.vidWidth;
++				vm->globals[OFS_PARM1 + 1] = glConfig.vidHeight;
++				vm->globals[OFS_PARM1 + 2] = 0;
++			}
++			rig_t = Rig_Now(); MenuQC_Run(s_menu.func_draw, NULL); Rig_Add(1, rig_t);
++		}
++	}
+ 	s_menu.drawing = false;
+ 	CSQC_Client_SwapClipArea(&clip);
+ }
+diff --git a/src/menuqc_json.c b/src/menuqc_json.c
+index 27d4aa4..fbb21c0 100644
+--- a/src/menuqc_json.c
++++ b/src/menuqc_json.c
+@@ -477,6 +477,24 @@ static void MenuQC_Json_Find_Object_Child(void)
+ 			return;
+ 		}
+ 	}
++	{      // the review's rig: a key asked for that the object hasn't got, once for each place that asks
++		static int rig = -1; static unsigned seen[8192]; static int nseen;
++		if (rig < 0) rig = getenv("QWL_RIG") != NULL;
++		if (rig && n->type == MENUQC_JSON_OBJECT && nseen < 8192) {
++			unsigned h = 5381; const char *q; int k, l;
++			for (q = name; *q; q++) h = h * 33 + (unsigned char)*q;
++			for (k = 1; k < 4 && vm->depth - k > 0; k++) h = h * 1000003 + (unsigned)(vm->stack[vm->depth - k].f - vm->functions);
++			for (l = 0; l < nseen && seen[l] != h; l++);
++			if (l == nseen) {
++				seen[nseen++] = h;
++				fprintf(stderr, "RIG nokey %s FN", name);
++				for (k = 1; k < 6 && vm->depth - k > 0; k++) fprintf(stderr, " %d", (int)(vm->stack[vm->depth - k].f - vm->functions));
++				fprintf(stderr, " HAS");
++				for (k = n->u.children.first; k < n->u.children.first + n->u.children.count; k++) fprintf(stderr, " %s", MenuQC_JsonName(d, &d->nodes[k], buf, sizeof(buf)));
++				fprintf(stderr, "\n");
++			}
++		}
++	}
+ }
+ 
+ // int(int node) json_get_length = #0

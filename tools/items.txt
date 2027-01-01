@@ -1,0 +1,282 @@
+default-1|Recruit 1|a||0|0|-1|0|0
+default-2|Recruit 2|a||0|0|-1|0|0
+default-3|Recruit 3|a||0|0|-1|0|0
+default-4|Recruit 4|a||0|0|-1|0|0
+default-5|Recruit 5|a||0|0|-1|0|0
+frame-crimson|Crimson Sigil|f|signature|4|12000|-1|1|0
+frame-furnace|Furnace|f|basic|4|3500|-1|1|0
+frame-tide|Tide|f|basic|4|3500|-1|1|0
+frame-bloodsteel|Bloodsteel|f|basic|4|3500|-1|1|0
+frame-certified|Certified|f|standard|4|6000|-1|1|0
+frame-ranger|Ranger|f|basic|4|3500|-1|1|0
+frame-drake|Drake|f|basic|4|3500|-1|1|0
+frame-rift|Rift|f|standard|4|6000|-1|1|0
+frame-magma|Magma|f|basic|4|3500|-1|1|0
+frame-contrail|Contrail|f|basic|4|3500|-1|1|0
+frame-seraph|Seraph|f|basic|4|3500|-1|1|0
+frame-lager|Lager|f|basic|4|3500|-1|1|0
+frame-glacier|Glacier|f|basic|4|3500|-1|1|0
+frame-bulwark|Bulwark|f|basic|4|3500|-1|1|0
+frame-crown|Crown|f|basic|4|3500|-1|1|0
+frame-nebula|Nebula|f|standard|4|6000|-1|1|0
+frame-inferno|Inferno|f|standard|4|6000|-1|1|0
+frame-hologram|Hologram|f|signature|4|12000|-1|1|0
+frame-prism|Prism|f|signature|4|12000|-1|1|0
+frame-fizz|Fizz|f|standard|4|6000|-1|1|0
+frame-inkdrop|Inkdrop|f|standard|4|6000|-1|1|0
+frame-gore|Gore|f|standard|4|6000|-1|1|0
+frame-glitch|Glitch|f|signature|4|12000|-1|1|0
+frame-sigil|Sigil|f|standard|4|6000|-1|1|0
+frame-aurora|Aurora|f|standard|4|6000|-1|1|0
+frame-rot|Rot|f|standard|4|6000|-1|1|0
+frame-levelup|Level Up|f|signature|4|12000|-1|1|0
+frame-pentagram|Pentagram|f|signature|4|12000|-1|1|0
+frame-circuit|Circuit|f|standard|4|6000|-1|1|0
+frame-heartbeat|Heartbeat|f|signature|4|12000|-1|1|0
+frame-level|Spirit Level|f|standard|4|6000|-1|1|0
+frame-ferro|Ferrofluid|f|standard|4|6000|-1|1|0
+frame-quad|Quad|f|signature|4|12000|-1|1|0
+frame-kintsugi|Kintsugi|f|signature|4|12000|-1|1|0
+frame-blackhole|Black Hole|f|signature|4|12000|-1|1|0
+frame-darkhole|Dark Hole|f|signature|4|12000|-1|1|0
+frame-eclipse|Eclipse|f|signature|4|12000|-1|1|0
+frame-scanner|Scanner|f|signature|4|12000|-1|1|0
+frame-storm|Storm|f|signature|4|12000|-1|1|0
+frame-volt|Voltage|f|signature|3|12000|-1|1|0
+frame-impact|Impact|f|signature|4|12000|-1|1|0
+s1-1|Wraith|c|static|2|3500|-1|0|0
+s1-2|Carrion|c|static|2|3500|-1|0|0
+s1-3|Ashen Skull|c|static|2|3500|-1|0|0
+s1-5|Blood Moon|c|static|2|3500|-1|0|0
+s1-7|Gilded Ink|c|static|2|3500|-1|0|0
+s1-8|Chrome Flow|c|static|2|3500|-1|0|0
+s1-9|Pastel Riot|c|static|2|3500|-1|0|0
+s1-10|Throw-Up|c|static|2|3500|-1|0|0
+s1-11|Shura|c|static|2|3500|-1|0|0
+s1-12|Ink Beast|c|static|2|3500|-1|0|0
+s1-13|Greyscale Drift|c|static|2|3500|-1|0|0
+s1-14|Ember Pixels|c|static|2|3500|-1|0|0
+s1-15|Red Shift|c|static|2|3500|-1|0|0
+s1-16|Whiteout|c|static|2|3500|-1|0|0
+s1-17|Crimson Spill|c|static|2|3500|-1|0|0
+s1-18|Last Call|c|static|2|3500|-1|0|0
+s1-19|Magma|c|static|2|3500|-1|0|0
+s1-20|Blue Sky|c|static|2|3500|-1|0|0
+s1-21|Samurai|c|static|2|3500|-1|0|0
+s1-22|Clockwork|c|static|2|3500|-1|0|0
+s1-24|Dragon Scroll|c|static|2|3500|-1|0|0
+s1-25|Bulkhead|c|static|2|3500|-1|0|0
+s1-27|Warfront|c|static|2|3500|-1|0|0
+s1-28|Tarot|c|static|2|3500|-1|0|0
+s1-29|Datastream|c|static|2|3500|-1|0|0
+s1-30|Sumi-e|c|static|2|3500|-1|0|0
+s1-32|Storm Ridge|c|static|2|3500|-1|0|0
+s1-34|Berserker|c|static|2|3500|-1|0|0
+s1-35|Sakura Ruin|c|static|2|3500|-1|0|0
+s1-36|Molten Crown|c|static|2|3500|-1|0|0
+s1-37|Outrun|c|static|2|3500|-1|0|0
+s1-38|Insert Coin|c|static|2|3500|-1|0|0
+s1-39|Rictus|c|living|4|9000|-1|1|0
+s1-40|Drifting Ronin|c|living|4|9000|-1|1|0
+s1-41|Geode|c|living|4|9000|-1|1|0
+s1-42|Player One|c|living|4|9000|-1|1|0
+s1-43|Harvester|c|living|4|9000|-1|1|0
+s1-44|Planted Blade|c|living|4|9000|-1|1|0
+s1-45|Fallen Petals|c|living|4|9000|-1|1|0
+s1-46|Peppe|c|living|4|9000|-1|1|0
+s1-47|Off Duty|c|static|2|3500|-1|0|0
+s1-54|Direct Hit|c|premium|4|24000|5|1|0
+s1-55|Cold Shaft|c|premium|4|24000|4|1|0
+s1-56|Quad Damage|c|premium|4|24000|3|1|0
+s1-57|Rocket Barrage|c|premium|4|24000|2|1|0
+s1-58|Double Barrel|c|premium|4|24000|1|1|0
+s1-59|Blood Moon Rising|c|premium|4|24000|0|1|0
+s1-60|Gold Arc|c|living|4|9000|-1|1|0
+s1-61|Detonation|c|living|4|9000|-1|1|0
+s1-62|Discharge|c|living|4|9000|-1|1|0
+s1-66|Kablam|c|living|4|9000|-1|1|0
+s1-67|Pow|c|living|4|9000|-1|1|0
+s1-68|The Signal|c|living|4|9000|-1|1|0
+s1-69|Dancefloor|c|living|4|9000|-1|1|0
+s1-70|Fucking tourists|c|living|4|9000|-1|1|0
+s1-71|Quake Energy|c|living|4|9000|-1|1|0
+s1-72|Overcharged|c|living|4|9000|-1|1|0
+s1-73|Singularity|c|living|4|9000|-1|1|0
+s1-74|Moonlit Shore|c|living|4|9000|-1|1|0
+s1-75|Neon Requiem|c|living|4|9000|-1|1|0
+s1-76|Postcard|c|living|4|9000|-1|1|0
+s1-77|Danse Macabre|c|living|4|9000|-1|1|0
+s1-78|Flaming Fist|c|living|4|9000|-1|1|0
+s1-79|The Viper Squad|c|living|4|9000|-1|1|0
+s1-80|Euthanasia|c|living|4|9000|-1|1|0
+s1-81|Suddendeath|c|living|4|9000|-1|1|0
+s1-82|Firing Squad|c|living|4|9000|-1|1|0
+s1-83|Slackers|c|living|4|9000|-1|1|0
+s1-84|Malfunction|c|living|4|9000|-1|1|0
+s1-85|Tribe Of Tjernobyl|c|living|4|9000|-1|1|0
+avatar-1|Avatar 1|a|standard|1|2000|-1|0|0
+avatar-2|Avatar 2|a|standard|1|2000|-1|0|0
+avatar-3|Avatar 3|a|standard|1|2000|-1|0|0
+avatar-4|Avatar 4|a|standard|1|2000|-1|0|0
+avatar-5|Avatar 5|a|standard|1|2000|-1|0|0
+avatar-6|Avatar 6|a|standard|1|2000|-1|0|0
+avatar-7|Avatar 7|a|standard|1|2000|-1|0|0
+avatar-8|Avatar 8|a|standard|1|2000|-1|0|0
+avatar-9|Avatar 9|a|standard|1|2000|-1|0|0
+avatar-10|Avatar 10|a|standard|1|2000|-1|0|0
+avatar-11|Avatar 11|a|standard|1|2000|-1|0|0
+avatar-12|Avatar 12|a|standard|1|2000|-1|0|0
+avatar-13|Avatar 13|a|standard|1|2000|-1|0|0
+avatar-14|Avatar 14|a|standard|1|2000|-1|0|0
+avatar-15|Avatar 15|a|standard|1|2000|-1|0|0
+avatar-16|Avatar 16|a|standard|1|2000|-1|0|0
+avatar-17|Avatar 17|a|standard|1|2000|-1|0|0
+avatar-18|Avatar 18|a|standard|1|2000|-1|0|0
+avatar-19|Avatar 19|a|standard|1|2000|-1|0|0
+avatar-20|Avatar 20|a|standard|1|2000|-1|0|0
+avatar-21|Avatar 21|a|standard|1|2000|-1|0|0
+avatar-22|Avatar 22|a|standard|1|2000|-1|0|0
+avatar-23|Avatar 23|a|standard|1|2000|-1|0|0
+avatar-24|Avatar 24|a|standard|1|2000|-1|0|0
+avatar-25|Avatar 25|a|standard|1|2000|-1|0|0
+avatar-26|Avatar 26|a|standard|1|2000|-1|0|0
+avatar-27|Avatar 27|a|standard|1|2000|-1|0|0
+avatar-28|Avatar 28|a|standard|1|2000|-1|0|0
+avatar-29|Avatar 29|a|standard|1|2000|-1|0|0
+avatar-30|Avatar 30|a|standard|1|2000|-1|0|0
+avatar-31|Avatar 31|a|standard|1|2000|-1|0|0
+avatar-32|Avatar 32|a|standard|1|2000|-1|0|0
+avatar-33|Avatar 33|a|standard|1|2000|-1|0|0
+avatar-34|Avatar 34|a|standard|1|2000|-1|0|0
+avatar-35|Avatar 35|a|standard|1|2000|-1|0|0
+avatar-36|Avatar 36|a|standard|1|2000|-1|0|0
+avatar-37|Avatar 37|a|standard|1|2000|-1|0|0
+avatar-38|Avatar 38|a|standard|1|2000|-1|0|0
+avatar-39|Avatar 39|a|standard|1|2000|-1|0|0
+avatar-40|Avatar 40|a|standard|1|2000|-1|0|0
+avatar-41|Avatar 41|a|standard|1|2000|-1|0|0
+avatar-42|Avatar 42|a|standard|1|2000|-1|0|0
+avatar-43|Avatar 43|a|standard|1|2000|-1|0|0
+avatar-44|Avatar 44|a|standard|1|2000|-1|0|0
+avatar-45|Avatar 45|a|standard|1|2000|-1|0|0
+avatar-46|Avatar 46|a|standard|1|2000|-1|0|0
+avatar-47|Avatar 47|a|standard|1|2000|-1|0|0
+avatar-48|Avatar 48|a|standard|1|2000|-1|0|0
+avatar-49|Avatar 49|a|standard|1|2000|-1|0|0
+avatar-50|Avatar 50|a|standard|1|2000|-1|0|0
+avatar-51|Avatar 51|a|standard|1|2000|-1|0|0
+avatar-52|Avatar 52|a|standard|1|2000|-1|0|0
+avatar-53|Avatar 53|a|standard|1|2000|-1|0|0
+avatar-54|Avatar 54|a|standard|1|2000|-1|0|0
+avatar-55|Avatar 55|a|standard|1|2000|-1|0|0
+avatar-56|Avatar 56|a|standard|1|2000|-1|0|0
+avatar-57|Avatar 57|a|standard|1|2000|-1|0|0
+avatar-58|Avatar 58|a|standard|1|2000|-1|0|0
+avatar-59|Avatar 59|a|standard|1|2000|-1|0|0
+avatar-60|Avatar 60|a|standard|1|2000|-1|0|0
+avatar-61|Avatar 61|a|standard|1|2000|-1|0|0
+avatar-62|Avatar 62|a|standard|1|2000|-1|0|0
+avatar-63|Avatar 63|a|standard|1|2000|-1|0|0
+avatar-64|Avatar 64|a|standard|1|2000|-1|0|0
+avatar-65|Avatar 65|a|standard|1|2000|-1|0|0
+avatar-66|Avatar 66|a|standard|1|2000|-1|0|0
+avatar-67|Avatar 67|a|standard|1|2000|-1|0|0
+avatar-68|Avatar 68|a|standard|1|2000|-1|0|0
+avatar-69|Avatar 69|a|standard|1|2000|-1|0|0
+avatar-70|Avatar 70|a|standard|1|2000|-1|0|0
+avatar-71|Avatar 71|a|standard|1|2000|-1|0|0
+avatar-72|Avatar 72|a|standard|1|2000|-1|0|0
+avatar-73|Avatar 73|a|standard|1|2000|-1|0|0
+avatar-74|Avatar 74|a|standard|1|2000|-1|0|0
+avatar-75|Avatar 75|a|standard|1|2000|-1|0|0
+avatar-76|Avatar 76|a|standard|1|2000|-1|0|0
+avatar-77|Avatar 77|a|standard|1|2000|-1|0|0
+avatar-78|Avatar 78|a|standard|1|2000|-1|0|0
+avatar-79|Avatar 79|a|standard|1|2000|-1|0|0
+avatar-80|Avatar 80|a|standard|1|2000|-1|0|0
+avatar-81|Avatar 81|a|standard|1|2000|-1|0|0
+avatar-82|Avatar 82|a|standard|1|2000|-1|0|0
+avatar-83|Avatar 83|a|standard|1|2000|-1|0|0
+avatar-84|Avatar 84|a|standard|1|2000|-1|0|0
+avatar-85|Avatar 85|a|standard|1|2000|-1|0|0
+avatar-86|Avatar 86|a|standard|1|2000|-1|0|0
+avatar-87|Avatar 87|a|standard|1|2000|-1|0|0
+avatar-88|Avatar 88|a|standard|1|2000|-1|0|0
+avatar-89|Avatar 89|a|standard|1|2000|-1|0|0
+avatar-90|Avatar 90|a|standard|1|2000|-1|0|0
+avatar-91|Avatar 91|a|standard|1|2000|-1|0|0
+avatar-92|Avatar 92|a|standard|1|2000|-1|0|0
+avatar-93|Avatar 93|a|standard|1|2000|-1|0|0
+avatar-94|Avatar 94|a|standard|1|2000|-1|0|0
+avatar-95|Avatar 95|a|standard|1|2000|-1|0|0
+avatar-96|Avatar 96|a|standard|1|2000|-1|0|0
+avatar-97|Avatar 97|a|standard|1|2000|-1|0|0
+avatar-98|Avatar 98|a|standard|1|2000|-1|0|0
+avatar-99|Avatar 99|a|standard|1|2000|-1|0|0
+avatar-100|Avatar 100|a|standard|1|2000|-1|0|0
+avatar-101|Avatar 101|a|standard|1|2000|-1|0|0
+avatar-102|Avatar 102|a|standard|1|2000|-1|0|0
+avatar-103|Avatar 103|a|standard|1|2000|-1|0|0
+avatar-104|Avatar 104|a|standard|1|2000|-1|0|0
+avatar-105|Avatar 105|a|standard|1|2000|-1|0|0
+avatar-106|Avatar 106|a|standard|1|2000|-1|0|0
+avatar-107|Avatar 107|a|standard|1|2000|-1|0|0
+avatar-108|Avatar 108|a|standard|1|2000|-1|0|0
+avatar-109|Avatar 109|a|standard|1|2000|-1|0|0
+avatar-110|Avatar 110|a|standard|1|2000|-1|0|0
+avatar-111|Avatar 111|a|standard|1|2000|-1|0|0
+avatar-112|Avatar 112|a|standard|1|2000|-1|0|0
+avatar-113|Avatar 113|a|standard|1|2000|-1|0|0
+avatar-114|Avatar 114|a|standard|1|2000|-1|0|0
+cover-2|Cover 2|c|static|0|3500|-1|0|1
+cover-1|Cover 1|c|static|0|3500|-1|0|1
+cover-3|Cover 3|c|static|0|3500|-1|0|1
+cover-4|Cover 4|c|static|0|3500|-1|0|1
+cover-5|Cover 5|c|static|0|3500|-1|0|1
+cover-6|Cover 6|c|static|0|3500|-1|0|1
+cover-7|Cover 7|c|static|0|3500|-1|0|1
+cover-8|Cover 8|c|static|0|3500|-1|0|1
+cover-9|Cover 9|c|static|0|3500|-1|0|1
+cover-10|Cover 10|c|static|0|3500|-1|0|1
+cover-11|Cover 11|c|static|0|3500|-1|0|1
+cover-12|Cover 12|c|static|0|3500|-1|0|1
+cover-29|Cover 29|c|static|1|3500|-1|0|1
+cover-30|Cover 30|c|static|1|3500|-1|0|1
+cover-31|Cover 31|c|static|1|3500|-1|0|1
+cover-32|Cover 32|c|static|1|3500|-1|0|1
+cover-33|Cover 33|c|static|1|3500|-1|0|1
+cover-34|Cover 34|c|static|1|3500|-1|0|1
+cover-35|Cover 35|c|static|1|3500|-1|0|1
+cover-36|Cover 36|c|static|1|3500|-1|0|1
+cover-13|Cover 13|c|static|2|3500|-1|0|1
+cover-14|Cover 14|c|static|2|3500|-1|0|1
+cover-15|Cover 15|c|static|2|3500|-1|0|1
+cover-16|Cover 16|c|static|2|3500|-1|0|1
+cover-17|Cover 17|c|static|2|3500|-1|0|1
+cover-18|Cover 18|c|static|2|3500|-1|0|1
+cover-19|Cover 19|c|static|2|3500|-1|0|1
+cover-20|Cover 20|c|static|2|3500|-1|0|1
+cover-21|Cover 21|c|static|2|3500|-1|0|1
+cover-22|Cover 22|c|static|2|3500|-1|0|1
+cover-23|Cover 23|c|static|2|3500|-1|0|1
+cover-24|Cover 24|c|static|2|3500|-1|0|1
+cover-25|Cover 25|c|static|2|3500|-1|0|1
+cover-26|Cover 26|c|static|2|3500|-1|0|1
+cover-27|Cover 27|c|static|2|3500|-1|0|1
+cover-28|Cover 28|c|static|2|3500|-1|0|1
+cover-37|Cover 37|c|static|3|3500|-1|0|1
+cover-38|Cover 38|c|static|3|3500|-1|0|1
+cover-39|Cover 39|c|static|3|3500|-1|0|1
+cover-40|Cover 40|c|static|3|3500|-1|0|1
+cover-41|Cover 41|c|static|3|3500|-1|0|1
+cover-42|Cover 42|c|static|3|3500|-1|0|1
+cover-43|Cover 43|c|static|3|3500|-1|0|1
+cover-44|Cover 44|c|static|3|3500|-1|0|1
+cover-45|Cover 45|c|static|3|3500|-1|0|1
+cover-46|Cover 46|c|static|3|3500|-1|0|1
+cover-47|Cover 47|c|static|3|3500|-1|0|1
+cover-48|Cover 48|c|static|3|3500|-1|0|1
+cover-49|Cover 49|c|static|3|3500|-1|0|1
+cover-50|Cover 50|c|static|3|3500|-1|0|1
+cover-51|Cover 51|c|static|3|3500|-1|0|1
+cover-52|Cover 52|c|static|3|3500|-1|0|1

@@ -1,0 +1,3 @@
+# built by ../tools/build.sh and ../tools/build-csqc.sh
+*.dat
+*.lno

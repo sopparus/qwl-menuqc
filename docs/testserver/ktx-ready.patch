@@ -1,0 +1,232 @@
+Date: Wed, 30 Dec 2026 18:25:45 +0100
+Subject: [PATCH] qwleague: tell a stock ezQuake's menu the warmup, the
+ countdown and its orb
+
+A menu in a stock ezQuake sees no print and no stufftext, only the serverinfo,
+so it can't draw the warmup, the countdown, who is ready or the orb's badge.
+A client that says `qwl` 2 in userinfo draws them itself: it's sent them as
+svc_serverinfo, to it alone, and not the centre prints they replace.
+
+- qwl_count: "w <ready> <players> <seconds>", "c <seconds>", none otherwise
+- qwl_ready: the accounts (*qwl_id) of who is ready, "-" while no one is
+- qwl_orb: what "//qwl orb" says, with orb mode
+
+The server's own serverinfo and its status reply don't grow, and no one sees
+another's orb. Everyone else, `qwl` 1 included, gets just what they did.
+
+---
+ include/g_consts.h |   1 +
+ include/g_local.h  |   2 +
+ src/match.c        | 100 +++++++++++++++++++++++++++++++++++++++++----
+ src/orb.c          |   4 ++
+ 4 files changed, 100 insertions(+), 7 deletions(-)
+
+diff --git a/include/g_consts.h b/include/g_consts.h
+index 964afa85..4b7bd110 100644
+--- a/include/g_consts.h
++++ b/include/g_consts.h
+@@ -211,6 +211,7 @@
+ #define	SVC_UPDATEENTERTIME				37
+ #define SVC_MUZZLEFLASH					39
+ #define SVC_UPDATEUSERINFO				40
++#define SVC_SERVERINFO					52
+ 
+ #define TE_SPIKE						0
+ #define TE_SUPERSPIKE					1
+diff --git a/include/g_local.h b/include/g_local.h
+index 17829dfd..0d54c472 100644
+--- a/include/g_local.h
++++ b/include/g_local.h
+@@ -1290,6 +1290,8 @@ int mm_map_disallow_weapons(void);
+ void mm_arm_ruleset_check(gedict_t *p);
+ qbool mm_capture_ruleset_reply(gedict_t *p, const char *say_text);
+ void mm_check_ruleset_deadlines(void);
++qbool mm_draws_own(gedict_t *p);
++void mm_tell(gedict_t *p, const char *key, const char *value);
+ void mm_prewar_think(void);
+ void mm_abandon_think(void);
+ void mm_notify_aborted(void);
+diff --git a/src/match.c b/src/match.c
+index d1be0594..8cbc24e5 100644
+--- a/src/match.c
++++ b/src/match.c
+@@ -2341,6 +2341,77 @@ static void mm_arm_abandon(void)
+ 	}
+ }
+ 
++// QWLeague's menu in a stock ezQuake says `qwl` 2 in userinfo: it draws the
++// warmup, the countdown and the orb's badge itself, from what mm_tell gives it.
++// (1 is QWLeague's own client, which reads KTX's prints.)
++qbool mm_draws_own(gedict_t *p)
++{
++	return !p->isBot && (iKey(p, "qwl") >= 2);
++}
++
++// Tell p's client alone: `key` in its copy of the serverinfo. A menu can read
++// that and nothing else a server sends; the server's own is untouched, and a
++// new map's fresh copy has none of it.
++void mm_tell(gedict_t *p, const char *key, const char *value)
++{
++	g_globalvars.msg_entity = EDICT_TO_PROG(p);
++	WriteByte(MSG_ONE, SVC_SERVERINFO);
++	WriteString(MSG_ONE, (char *) key);
++	WriteString(MSG_ONE, (char *) value);
++}
++
++// A centre print to everyone, but `count` as `qwl_count` to those who draw it
++// themselves: "w <ready> <players> <seconds>" in the warmup, "c <seconds>" in
++// the countdown, "" neither. The time after it tells two alike apart.
++static void mm_print_count(const char *count, const char *text)
++{
++	gedict_t *p;
++	char told[48] = "";
++	qbool own = false;
++
++	if (count[0])
++	{
++		snprintf(told, sizeof(told), "%s %d", count, (int) g_globalvars.time);
++	}
++	for (p = world; (p = find_client(p));)
++	{
++		own |= mm_draws_own(p);
++	}
++	if (!own)
++	{
++		G_cp2all("%s", text);
++
++		return;
++	}
++
++	for (p = world; (p = find_client(p));)
++	{
++		if (mm_draws_own(p))
++		{
++			mm_tell(p, "qwl_count", told);
++		}
++		else
++		{
++			G_centerprint(p, "%s", text);
++		}
++	}
++}
++
++// Who is ready, to those who draw the warmup themselves: `qwl_ready`, their
++// accounts (*qwl_id), a space between them, "-" while no one is.
++static void mm_tell_ready(const char *ids)
++{
++	gedict_t *p;
++
++	for (p = world; (p = find_client(p));)
++	{
++		if (mm_draws_own(p))
++		{
++			mm_tell(p, "qwl_ready", ids[0] ? ids : "-");
++		}
++	}
++}
++
+ // Warmup ticker. Spawned once everyone's connected. Players are unreadied (so
+ // they can move/shoot/prewar) until the map's warmup budget (mm_warmup_left) runs
+ // out, then we force-ready and start the real countdown. Cancels itself if the
+@@ -2372,6 +2443,7 @@ void mm_prewar_think(void)
+ 	// bounded by the warmup length.
+ 	{
+ 		int total = 0, rdy = 0;
++		char ids[64] = "";	// a client keeps no longer value: whoever doesn't fit is left out
+ 		for (p = world; (p = find_plr(p));)
+ 		{
+ 			if (p->isBot)
+@@ -2381,14 +2453,25 @@ void mm_prewar_think(void)
+ 			total++;
+ 			if (p->ready)
+ 			{
++				const char *id = ezinfokey(p, "*qwl_id");
++
+ 				rdy++;
++				if (id[0] && (strlen(ids) + strlen(id) + 2 <= sizeof(ids)))
++				{
++					strlcat(ids, ids[0] ? " " : "", sizeof(ids));
++					strlcat(ids, id, sizeof(ids));
++				}
+ 			}
+ 		}
+ 		if (!(total > 0 && rdy >= total) && mm_warmup_left > 0)
+ 		{
+ 			int cs = mm_warmup_left;
+-			G_cp2all("WARMUP - type \"ready\"\n\n%d / %d ready\n\nstarts in %d:%02d",
+-					rdy, total, cs / 60, cs % 60);
++			char count[32];
++
++			snprintf(count, sizeof(count), "w %d %d %d", rdy, total, cs);
++			mm_print_count(count, va("WARMUP - type \"ready\"\n\n%d / %d ready\n\nstarts in %d:%02d",
++							rdy, total, cs / 60, cs % 60));
++			mm_tell_ready(ids);
+ 			mm_warmup_left -= 1;
+ 			self->s.v.nextthink = g_globalvars.time + 1;
+ 			return;
+@@ -2396,7 +2479,7 @@ void mm_prewar_think(void)
+ 	}
+ 
+ 	// All ready (or warmup expired) — ready everyone and start the real countdown.
+-	G_cp2all(" ");
++	mm_print_count("", " ");
+ 	for (p = world; (p = find_plr(p));)
+ 	{
+ 		if (!p->isBot)
+@@ -4469,7 +4552,7 @@ void PrintCountdown(int seconds)
+ 		strlcat(text, "\nno matchtag\n\n\n", sizeof(text));
+ 	}
+ 
+-	G_cp2all("%s", text);
++	mm_print_count(va("c %d", seconds), text);
+ }
+ 
+ qbool isCanStart(gedict_t *s, qbool forceMembersWarn)
+@@ -4704,7 +4787,7 @@ void TimerStartThink(void)
+ 	}
+ 	else if (self->cnt2 <= 0)
+ 	{
+-		G_cp2all("%s", "");
++		mm_print_count("", "");
+ 
+ 		StartMatch();
+ 
+@@ -4724,7 +4807,10 @@ void TimerStartThink(void)
+ 				G_sprint(p, 2, "%s!\n", gr);
+ 			}
+ 
+-			stuffcmd(p, "play buttons/switch04.wav\n");
++			if (!mm_draws_own(p))	// (its announcer says the last seconds)
++			{
++				stuffcmd(p, "play buttons/switch04.wav\n");
++			}
+ 		}
+ 	}
+ 
+@@ -5176,7 +5262,7 @@ void StopTimer(int removeDemo)
+ 	gedict_t *timer, *p;
+ 
+ 	if (match_in_progress == 1)
+-		G_cp2all("%s", ""); // clear center print
++		mm_print_count("", ""); // clear center print
+ 
+ 	k_force = 0;
+ 	match_in_progress = 0;
+diff --git a/src/orb.c b/src/orb.c
+index 7584ff91..959b36cb 100644
+--- a/src/orb.c
++++ b/src/orb.c
+@@ -158,6 +158,10 @@ static void orb_tell(gedict_t *p)
+ 
+ 	orb_state(p, state, sizeof(state));
+ 	stuffcmd_flags(p, STUFFCMD_IGNOREINDEMO, "//qwl orb %s\n", state);
++	if (mm_draws_own(p))	// a menu sees no stufftext; the time tells two alike apart
++	{
++		mm_tell(p, "qwl_orb", va("%s %.1f", state, g_globalvars.time));
++	}
+ 	orb_tell_demo(p);
+ }
+ 
+-- 
+2.53.0
+

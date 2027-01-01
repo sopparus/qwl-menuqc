@@ -1,0 +1,293 @@
+{
+ "ok": true,
+ "code": 200,
+ "error": "",
+ "data": {
+  "queue": {
+   "status": "idle",
+   "session_id": null,
+   "queue_size": 0,
+   "joined_at": null,
+   "modes": [],
+   "regions": [],
+   "now": 1798150594.7405772
+  },
+  "session": {
+   "id": 77,
+   "player1_id": 8,
+   "player2_id": 12,
+   "region": "se",
+   "status": "finished",
+   "server_host": "127.0.0.1",
+   "server_port": 28999,
+   "chosen_map": "dm2",
+   "created_at": 1798055155,
+   "started_at": 1798055168,
+   "finished_at": 1798055203,
+   "recorded_match_id": 282,
+   "live_map": "dm2",
+   "live_status": "7 min left",
+   "live_at": 1798055198,
+   "test_match": 0,
+   "player1_ready": true,
+   "player2_ready": true,
+   "ready_deadline": 1798055215,
+   "connect_deadline": 1798055468,
+   "player1_connected_at": 1798055169,
+   "player2_connected_at": 1798055169,
+   "current_ban_started_at": 1798055158,
+   "bestof": 3,
+   "series_index": 2,
+   "series_t1wins": 2,
+   "series_t2wins": 0,
+   "veto_phase": "done",
+   "series_format": "bestof",
+   "series_lead_team": null,
+   "series_winner_team": 1,
+   "team1_voice_channel_id": null,
+   "team2_voice_channel_id": null,
+   "potg_awarded_at": null,
+   "antilag": 0,
+   "end_reason": null,
+   "mode": "1on1",
+   "tournament_fixture_id": null,
+   "prac_id": null,
+   "quick_play": 0,
+   "custom_lobby_id": null,
+   "spawn_started_at": 1798055168,
+   "players": [
+    {
+     "user_id": 8,
+     "username": "Blaze",
+     "elo": 1612,
+     "avatar_id": null,
+     "cover_id": null,
+     "frame_id": null,
+     "country": "SE",
+     "title": null,
+     "team": 1,
+     "is_captain": true,
+     "ranked": true,
+     "ready": true,
+     "connected_at": 1798055169,
+     "ready_at": 1798055158.3232296
+    },
+    {
+     "user_id": 12,
+     "username": "Sim_Alpha",
+     "elo": 1175,
+     "avatar_id": null,
+     "cover_id": null,
+     "frame_id": null,
+     "country": null,
+     "title": null,
+     "team": 2,
+     "is_captain": true,
+     "ranked": true,
+     "ready": true,
+     "connected_at": 1798055169,
+     "ready_at": 1798055157.5011609
+    }
+   ],
+   "pool": [
+    "dm2",
+    "dm4",
+    "dm6",
+    "aerowalk",
+    "ztndm3",
+    "bravado",
+    "skull"
+   ],
+   "vote_counts": {
+    "dm2": {
+     "picks": 2,
+     "bans": 0
+    },
+    "dm4": {
+     "picks": 1,
+     "bans": 0
+    },
+    "dm6": {
+     "picks": 1,
+     "bans": 1
+    },
+    "aerowalk": {
+     "picks": 0,
+     "bans": 1
+    },
+    "ztndm3": {
+     "picks": 0,
+     "bans": 1
+    },
+    "bravado": {
+     "picks": 0,
+     "bans": 1
+    },
+    "skull": {
+     "picks": 0,
+     "bans": 0
+    }
+   },
+   "vote_weights": {
+    "dm2": 49.0,
+    "dm4": 7.0,
+    "dm6": 1.0,
+    "aerowalk": 0.1429,
+    "ztndm3": 0.1429,
+    "bravado": 0.1429,
+    "skull": 1.0
+   },
+   "votes_cast": 8,
+   "series_score": [
+    2,
+    0
+   ],
+   "series_maps": [
+    {
+     "map_index": 0,
+     "map": "dm4",
+     "picked_by_id": null,
+     "winner_team": 1,
+     "forfeit": false,
+     "t1_frags": 35,
+     "t2_frags": 22,
+     "match_id": 281
+    },
+    {
+     "map_index": 1,
+     "map": "dm2",
+     "picked_by_id": null,
+     "winner_team": 1,
+     "forfeit": false,
+     "t1_frags": 35,
+     "t2_frags": 22,
+     "match_id": 282
+    },
+    {
+     "map_index": 2,
+     "map": "dm6",
+     "picked_by_id": null,
+     "winner_team": null,
+     "forfeit": false,
+     "t1_frags": null,
+     "t2_frags": null,
+     "match_id": null
+    }
+   ],
+   "picks_per_player": 2,
+   "bans_per_player": 2,
+   "votes_expected": 8,
+   "vote_deadline": 1798055203,
+   "ready_window_sec": 60,
+   "map_running": false,
+   "antilag_vote_offered": false,
+   "antilag_vote_open": false,
+   "antilag_votes": [],
+   "antilag_accepted": 0,
+   "antilag_declined": 0,
+   "antilag_total": 0,
+   "antilag_proposed_by": null,
+   "player1": {
+    "username": "Blaze",
+    "elo": 1612,
+    "ranked": true,
+    "avatar_id": null,
+    "title": null
+   },
+   "player2": {
+    "username": "Sim_Alpha",
+    "elo": 1175,
+    "ranked": true,
+    "avatar_id": null,
+    "title": null
+   },
+   "my_end_fault": null,
+   "my_end_title": null,
+   "my_end_body": null,
+   "my_cooldown_until": 0,
+   "my_queue_ban_until": 0,
+   "my_elo_delta": 14,
+   "now": 1798150594.7553504,
+   "ready_window": 60,
+   "vote_window": 45,
+   "my_lobby_state": null,
+   "my_match_token": "u8-Acv-hu72Tq47",
+   "my_routes": [],
+   "my_route": null,
+   "my_user_id": 8,
+   "my_team": 1,
+   "my_voice_link": null,
+   "my_votes": [
+    {
+     "map": "dm6",
+     "kind": "pick"
+    },
+    {
+     "map": "ztndm3",
+     "kind": "ban"
+    },
+    {
+     "map": "dm2",
+     "kind": "pick"
+    },
+    {
+     "map": "bravado",
+     "kind": "ban"
+    }
+   ],
+   "spectator": false,
+   "ready_deadline_in": -95379.76,
+   "vote_deadline_in": -95391.76
+  },
+  "stats": {
+   "waiting": 0,
+   "by_mode": {
+    "1on1": 0,
+    "aim": 0,
+    "2on2": 0,
+    "4on4": 0,
+    "4on4x": 0,
+    "2on2at": 0,
+    "4on4at": 0
+   },
+   "by_mode_region": {
+    "1on1": {},
+    "aim": {},
+    "2on2": {},
+    "4on4": {},
+    "4on4x": {},
+    "2on2at": {},
+    "4on4at": {}
+   },
+   "by_mode_continent": {
+    "1on1": {},
+    "aim": {},
+    "2on2": {},
+    "4on4": {},
+    "4on4x": {},
+    "2on2at": {},
+    "4on4at": {}
+   },
+   "quick_play": {
+    "waiting": 0,
+    "by_mode": {
+     "1on1": 0,
+     "2on2": 0,
+     "4on4": 0
+    },
+    "by_mode_region": {
+     "1on1": {},
+     "2on2": {},
+     "4on4": {}
+    },
+    "by_mode_continent": {
+     "1on1": {},
+     "2on2": {},
+     "4on4": {}
+    }
+   },
+   "matchmaking_enabled": true
+  },
+  "tag": "6dbae8879b97704d"
+ }
+}
