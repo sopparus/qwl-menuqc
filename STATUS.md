@@ -34,7 +34,7 @@ client's own copy** of the serverinfo. The server's own, and its status reply, d
 | | |
 |---|---|
 | The menu, every page and the whole match | `menu/src`, about 50 files |
-| What the original had up to 23 December | in |
+| What the original had up to 1 January | in, but the site's own 3D trophies (see [DIFFERENCES](docs/DIFFERENCES.md)) |
 | Compared with the original, page by page and sound by sound | no known differences but [these](docs/DIFFERENCES.md) |
 | Every button on every page and box pressed, every setting changed, saved and read back | 31 December, six errors found and fixed |
 | The server's side | done and tested, PR open in QWLeague's repo (private) |
@@ -47,7 +47,13 @@ client's own copy** of the serverinfo. The server's own, and its status reply, d
 - 1,483 of the menu's 1,490 functions reached by a test.
 - Before that: 85 public pages with real data from `qwleague.com`, and a whole match without a client module against QWLeague's agent and KTX.
 
+### Added on 1 January, each with a test of its own (`JAN` in `review/rig/mtdeep.py`)
+Seasons by name, everyone in a match report (subs too), a quit button that asks first, a dot while games are on, out of the ready check
+while the others answer, a warning before you queue when a game of yours is near, a Discord button in the match room, MATCHES by season,
+Season 2 in the shop (75 new covers and frames), each relic's own name and light, and the announcer for qube.
+
 ### Not tested
+- The Discord button in a real Windows client, and a watched series that ends on a real stream.
 - Two people in a real match, real voice, a real QTV broadcast, the sound by ear.
 - The finished menu on Windows, by more than a few tries.
 - Signed-in pages with real data, as the server's side isn't on the site.
@@ -56,13 +62,12 @@ client's own copy** of the serverinfo. The server's own, and its status reply, d
 
 ## Left
 1. The server's side merged, then the menu tried on the dev site: `qwl_api https://dev.qwleague.com`, then `menu_restart`.
-2. What the original got between 23 December and 1 January: season names, 16 players in a match report, Season 2 in the shop, 3D trophies,
-   a quit button, a warning before you queue when your tournament match is near, and some smaller things.
-3. A real try-out: Windows, two people, voice, QTV, sound.
-4. A release. It needs an OK for the art, and answers to these:
+2. A real try-out: Windows, two people, voice, QTV, sound.
+3. A release. QWLeague's OK for the art in this project came on 1 January 2027 (asked for by
+   [their terms](https://github.com/niQQe/ezquake-qwleague/blob/dev/ART-LICENSE.md)). Answers to these are needed:
    - Where do players download it? The message to menus that are too old points at `/downloads`.
    - How do new versions reach them? A menu can't update itself.
-   - 308 MB is a lot. What can be made smaller, or split?
+   - 395 MB is a lot (Season 2 added 85). What can be made smaller, or split?
 
 ## Decided, and facts not to work out again
 - **It needs no changes in ezQuake**, and it's for 3.7 and later. Older ones needn't be supported. When a PR of ours is in master, what the

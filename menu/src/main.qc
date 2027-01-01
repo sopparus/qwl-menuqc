@@ -94,12 +94,16 @@ void() Tick = {
 	if (q_state != tick_was) {
 		if (q_state >= Q_FOUND && q_state < Q_OVER && (tick_was < Q_FOUND || tick_was == Q_OVER)) { scr = SCR_PLAY; if (!(q_state == Q_FOUND && !menu_open && !mocked && clientstate() == 2 && ReadyLeft() < 120)) MenuShow(1); }      // (playing somewhere: FoundHud says it, the keys still the game's. Not a tournament's half an hour)
 		else if (tick_was == Q_FOUND && q_state > Q_FOUND && q_state <= Q_LOBBY) MenuShow(1);      // (readied elsewhere)
+		else if (tick_was == Q_READY && away_id == ss_id && ss_id && q_state >= Q_FOUND && q_state <= Q_INGAME) {      // stepped out of it, and everyone's in: back for the vote (or your ready turned down)
+			away_id = 0; if (q_state != Q_FOUND || clientstate() != 2) { over = ""; over_was = ""; over_k = 0; scr = SCR_PLAY; MenuShow(1); }
+		}
 		if (q_state == Q_INGAME && OnServer() && !join_shut && !mocked) MenuShow(0);
 		if (q_state == Q_INGAME) menu_t0 = ui_t;
 		if (q_state == Q_OVER) { scr = SCR_PLAY; af_down = (!mocked && OnServer() && SvKey("qwl_epilogue") != ""); MenuShow(!af_down); }      // (KTX has the game go on a few seconds, slowed: the word over it, yours to walk about in)
 		tick_was = q_state;
 	}
 	if (oc_up) { oc_up = 0; MenuShow(1); }
+	if (over == "quit" && (!menu_open || scr == SCR_SIGNIN)) { over = ""; over_was = ""; over_k = 0; }      // (not waiting there for you)
 	if (join_shut && ui_t - join_at > 0.5 && (InGame() || (ui_t - join_at > 12 && OnServer() && SvKey("constate") == ""))) {      // its map's up: its way in, once; then the game has the screen
 		join_shut = 0;
 		if (q_state == Q_INGAME && !mocked && drawn_t0 > 0 && in_for != ss_id) IntroStart(1); else MenuShow(0);
@@ -172,7 +176,7 @@ void(vector vid, vector px) m_draw = {
 			else {
 				GroundAt(TabOf(scr), scr == SCR_PLAY ? ModeRGB(mode_pick) : pg_ground);
 				if (scr == SCR_SETUP && ui_t - pv_hole < 1 && clientstate() == 2) PvGround(); else if (scr != SCR_HOME) Ground(gr_hue, gr_was, ui_t - gr_in);
-				in = OutCubic(Clamp01((ui_t - menu_t0) / 0.12)); if (scr == SCR_PLAY) { GroundStage(OutCubic(Clamp01((ui_t - menu_t0 - 0.28) / 0.7))); in = PushA(in); PlayPage(); PopA(in); } else { pg_ground = '0 0 0'; he_st = Ease(he_st, scr == SCR_PROFILE && pg_tab[scr] == PF_CUSTOM && pg_sub[scr] == 1, ui_dt, 5); if (he_st > 0.01) GroundStage(he_st); in = PushA(in); PageDraw(); PopA(in); SubGround(); }
+				in = OutCubic(Clamp01((ui_t - menu_t0) / 0.12)); if (scr == SCR_PLAY) { GroundStage(OutCubic(Clamp01((ui_t - menu_t0 - 0.28) / 0.7))); in = PushA(in); PlayPage(); PopA(in); } else { pg_ground = '0 0 0'; he_st = Ease(he_st, HeroOn() && scr == SCR_PROFILE && pg_tab[scr] == PF_CUSTOM && pg_sub[scr] == 1, ui_dt, 5); if (he_st > 0.01) GroundStage(he_st); in = PushA(in); PageDraw(); PopA(in); SubGround(); }
 			}
 			QueueBox(); OutcomeNotice();
 			SubNav(); if (scr == SCR_SETUP && pg_tab[SCR_SETUP] != SU_MATCH) SuRow();      // (nothing on MATCHMAKING is the config's)
@@ -207,6 +211,9 @@ void(float id) Press = {
 	}
 	else if (id == H_READY) Ready();
 	else if (id == H_DECLINE) Decline();
+	else if (id == H_AWAY) StepAway();
+	else if (id == H_QUIT) OverSet("quit");
+	else if (id == H_QUITYES) QuitNow();
 	else if (id == H_OUTCOME) OutcomeDone();
 	else if (id == H_NEXT) AfNext(K_ENTER);
 	else if (id == H_REPORT) { id = ss_report; Sound("confirm"); MatchDone(); Go(SCR_MATCH, ftos(id)); }
@@ -232,7 +239,7 @@ void(float key, float chr) m_keydown = {
 	if (ig_t0 && !wt_on) { if (key == K_ESC || key == K_ENTER || key == K_SPACE) MdEnd(); return; }      // a map's end left early: the game, its own board
 	if (WatchKey(key)) return;
 	if (OldUp() && rp_st != RP_OPEN && rp_st != RP_ON) { if (key == K_MOUSE1) Press(hit_now); else if (key == 96 || key == 126) localcmd("toggleconsole\n"); return; }
-	if (SignKey(key, chr)) return; if (OutcomeKey(key)) return;
+	if (SignKey(key, chr)) return; if (OutcomeKey(key)) return; if (QuitKey(key)) return;
 	if (rp_st != RP_OPEN && rp_st != RP_ON && OfferKey(key)) return;
 	if (ReplayKey(key, chr)) return;
 	if (SettingsKey(key)) return;
@@ -246,11 +253,11 @@ void(float key, float chr) m_keydown = {
 		if (mode_was) return;
 	}
 	if (key == K_MOUSE2) return;
-	if (scr != SCR_SIGNIN && q_state <= Q_SEARCH && PageKey(key)) return;
+	if (scr != SCR_SIGNIN && (q_state <= Q_SEARCH || Away()) && PageKey(key)) return;
 	if (key == K_ESC) {
 		if (q_state == Q_OVER) { if (StateAge() > 1) AfNext(K_ESC); return; }
-		if (away_id != ss_id && ((q_state >= Q_FOUND && q_state <= Q_LOBBY) || WayIn())) { if (Stalled() != "") { away_id = ss_id; Sound("back"); } return; }      // (held to it, but not to look at it)
-		if (scr != SCR_HOME && scr != SCR_SIGNIN && !(q_state == Q_INGAME && clientstate() == 2)) Go(SCR_HOME, ""); else if (clientstate() == 2) MenuShow(0);      // (up to HOME, there back to the game, in a match at once: never the console, that's ~)
+		if (away_id != ss_id && ((q_state >= Q_FOUND && q_state <= Q_LOBBY) || WayIn())) { StepAway(); return; }      // (held to it, but not to look at it)
+		if (scr != SCR_HOME && scr != SCR_SIGNIN && !(q_state == Q_INGAME && clientstate() == 2)) Go(SCR_HOME, ""); else if (clientstate() == 2) MenuShow(0); else if (scr != SCR_SIGNIN) OverSet("quit");      // (up to HOME, there back to the game, in a match at once, in none whether to quit: never the console, that's ~)
 		return;
 	}
 	if (key == 96 || key == 126) {

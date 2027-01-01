@@ -30,7 +30,8 @@ void(vector p, vector z) VoBox = {      // the bar: how it stands, your mic, you
 	pad = bound(8, (z_y - 40) / 2, 16); b = min(40, z_y - 2 * pad); y = p_y + (z_y - b) / 2; Box(p, z, C_BOX); on = (VoHas() && (vo_mock || OnServer()));
 	open = cvar("cl_voip_send") >= 1; ears = (vo_mock || cvar("cl_voip_play")); talk = 0; if (on) for (i = 0; i < pl_us; i++) if (pl_me[i] && VoTalks(i)) talk = 1;
 	Nine(V2(p_x + pad, y), V2(b, b), 4, "rr-white", on ? (talk ? C_WIN : Mix(C_WIN, C_BG, 0.78)) : C_KEY, 1); if (talk) VoBars(p_x + pad + b / 2, p_y + z_y / 2, b, 0); else PicC(p_x + pad + b / 2, p_y + z_y / 2, b / 2, b / 2, on ? "icon-headset" : "icon-headset-off", on ? C_WIN : C_FG2, 1);
-	x = p_x + z_x - pad; if (VoHas()) { x -= b; VoBtn(Do(VO_EARS, "", 0), V2(x, y), b, ears ? "icon-headset" : "icon-headset-off", ears ? C_KEY : C_LOSS, ears ? "Deafen: hear no one" : "Hear your team again"); x -= b + 8; VoBtn(Do(VO_MIC, "", 0), V2(x, y), b, open ? "icon-mic" : "icon-mic-off", talk ? C_WIN : open ? C_KEY : C_LOSS, open ? "Mute your mic" : VoMuted() ? "Unmute your mic" : "Open your mic: heard when you speak"); }
+	x = p_x + z_x - pad; if (VoHas()) { x -= b; VoBtn(Do(VO_EARS, "", 0), V2(x, y), b, ears ? "icon-headset" : "icon-headset-off", ears ? C_KEY : C_LOSS, ears ? "Deafen: hear no one" : "Hear your team again"); x -= b + 8; VoBtn(Do(VO_MIC, "", 0), V2(x, y), b, open ? "icon-mic" : "icon-mic-off", talk ? C_WIN : open ? C_KEY : C_LOSS, open ? "Mute your mic" : VoMuted() ? "Unmute your mic" : "Open your mic: heard when you speak"); x -= 8; }
+	if (vo_disc != "" || vo_mock) { x -= b; VoBtn(Do(VO_DISC, "", 0), V2(x, y), b, "icon-discord", C_DISCORD, (open && on) ? "Talk on Discord instead (mutes this mic)" : "Your team's channel on Discord"); }
 	s = !VoHas() ? "NOT IN THIS EZQUAKE" : !on ? "STARTS ON THE SERVER" : !ears ? "DEAFENED" : open ? "MIC OPEN" : VoMuted() ? "MIC MUTED" : "PUSH TO TALK"; c = !on ? C_FG2 : (ears && !VoMuted()) ? C_WIN : C_LOSS; pad = pad + b + 12; y = p_y + (z_y - CapH(17) - 8 - CapH(10)) / 2;
 	THead(); ttr = 0.04; TextAt(V2(p_x + pad, y), Fit("TEAM VOICE", 17, x - 12 - p_x - pad), 17, C_WHITE); LabelFit(V2(p_x + pad, y + CapH(17) + 8), s, 10, 0.25, x - 12 - p_x - pad, c);
 };
@@ -53,5 +54,7 @@ void() VoiceHud = {      // over the game: who's talking, where it's been put; f
 	PopA(o);
 };
 float(float k) VoicePress = {
-	if (k == VO_MIC) VoMute(); else if (k == VO_EARS) VoDeafen(); else return 0; Sound("tick"); return 1;
+	if (k == VO_MIC) VoMute(); else if (k == VO_EARS) VoDeafen();
+	else if (k == VO_DISC) { if (vo_disc == "") return 1; if (!WebOpen(vo_disc)) Toast("Copied", vo_disc, 2); if (cvar("cl_voip_send") >= 1) VoMute(); }      // (your mic live in one place)
+	else return 0; Sound("tick"); return 1;
 };

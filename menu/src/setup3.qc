@@ -169,7 +169,8 @@ void(vector p, float w, float which, string cv, float lo, float hi, float dec, s
 	local float v; v = cvar(cv); if (SuDrag(which, p + '-10 14 0', V2(w - 64, 30))) { v = lo + (hi - lo) * Clamp01((DragU() * (w - 64) - 10) / (w - 84)); CvarPut(cv, Fixed(v, dec)); } Label(p + '0 10 0', label, 9, 0.3, C_FG2); SliderTrack(p + '0 26 0', V2(w - 84, 6), (v - lo) / (hi - lo), Hot(DYN + act_n - 1)); tf = F_DISP; ttr = 0.02; TextIn(p + '0 14 0', V2(w, 30), shown, 14, RIGHT, C_WHITE);
 };
 float() VoMuted; string() VoWay;      // (voice.qc)
-const float VO_MIC = 258; const float VO_EARS = 259;
+const vector C_DISCORD = '0.3451 0.3961 0.9490';
+const float VO_MIC = 258; const float VO_EARS = 259; const float VO_DISC = 260;
 void(vector p, float ears, float on) VsQuick = {      // muting or deafening: what pressing it does or, while it's on, that it is, in red
 	local float id; local vector c; id = Do(ears ? VO_EARS : VO_MIC, "", 0); c = on ? C_WHITE : C_FG; Nine(p, '156 44 0', 8, on ? "rr-loss-dim" : Hot(id) ? "rr-surface-3" : "rr-surface-2", C_WHITE, 1);
 	PicT(p + '16 13 0', '18 18 0', ears ? (on ? "icon-headset-off" : "icon-headset") : on ? "icon-mic-off" : "icon-mic", on ? '1 1 0.999' : c, 1); LabelIn(p + '46 0 0', '100 44 0', ears ? (on ? "DEAFENED" : "DEAFEN") : on ? "MIC MUTED" : "MUTE MIC", 10, 0.3, LEFT, c); Hit(id, p, '156 44 0');

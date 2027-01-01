@@ -285,6 +285,12 @@ void(float d) TakeGames = {
 	}
 	gm_n = n;
 };
+string vo_disc;                 // your team's channel on Discord, "" none (a duel, no Discord on your account, the server has none)
+string(string s) DiscordUrl = {      // "discord://discord.com/channels/<server>/<channel>", two ids and nothing more, as the address the browser takes (and hands to the app)
+	local float i, c, sl; if (substring(s, 0, 31) != "discord://discord.com/channels/") return ""; s = substring(s, 31, 99); sl = 0;
+	for (i = 0; i < strlen(s); i++) { c = str2chr(s, i); if (c == 47 && i && !sl) sl = i; else if (c < 48 || c > 57) return ""; }
+	return (sl && sl < strlen(s) - 1 && strlen(s) < 48) ? strcat("https://discord.com/channels/", s) : "";
+};
 float fin_id;                   // the match its end's been asked after
 float done_id;                  // its result seen: an answer still on its way may tell of it again
 void() MatchDone = { done_id = ss_id; ss_id = 0; api_tag = ""; SetState(Q_IDLE); AskState(RQ_NOW, 0); };
@@ -293,7 +299,8 @@ void(float d) TakeArranged;     // (room.qc)
 void(float d) TakeSession = {
 	local float a, b, i, j, n, k, team, me, vc, vw;
 	local string s, status;
-	if (JF(d, "id") != ss_id) { ss_id = JF(d, "id"); MatchFresh(); oc_kind = 0; }
+	if (JF(d, "id") != ss_id) { ss_id = JF(d, "id"); MatchFresh(); oc_kind = 0; vo_disc = ""; }
+	if (J(d, "my_voice_link")) vo_disc = DiscordUrl(JS(d, "my_voice_link"));      // (not every answer has it)
 	status = JS(d, "status");
 	ss_mode = ModeOf(JS(d, "mode")); ss_qp = JF(d, "quick_play");
 	ss_bestof = bound(1, JF(d, "bestof"), SERIES); ss_fixed = JS(d, "series_format") == "fixed";
@@ -555,7 +562,10 @@ void() QueueSend = {        // the search as in_q has it now
 	if (solo) Act("/api/queue/join", strcat("{\"modes\":[", a, "],\"quick_play_modes\":[", b, "]}"));
 	else Act("/api/queue/join", strcat("{\"modes\":[", b, "],\"quick_play\":true}"));
 };
-void(float q) QueueToggle = {
+float(float q) OvAsk;           // (overlap.qc) a game of yours near: asked about first
+void(float q) QueueStart;
+void(float q) QueueToggle = { if (q_state == Q_IDLE && OvAsk(q)) return; QueueStart(q); };
+void(float q) QueueStart = {
 	local float i;
 	if (q_state != Q_IDLE && q_state != Q_SEARCH) return;
 	in_q[q] = !in_q[q];

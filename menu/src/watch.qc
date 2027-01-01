@@ -18,7 +18,7 @@ void(float g) WtTake = {      // the match as the feed has it
 	a = J(g, "maps"); sr_n = min(JLen(a), SERIES);
 	for (i = 0; i < sr_n; i++) { n = JAt(a, i); sr_map[i] = JS(n, "map"); sr_mid[i] = JF(n, "match_id"); sr_ff[i] = JF(n, "forfeit"); if (i < ig_map || !wt_ph) { sr_win[i] = JF(n, "winner_team"); sr_fus[i] = JF(n, "result_t1_frags"); sr_fthem[i] = JF(n, "result_t2_frags"); } }
 };
-void(float g) WtFrags;
+void(float g) WtFrags; float() WtOver;
 void() WtLook = {      // the feed again, and its match in it
 	local float slot, a, i;
 	slot = Get("/api/active-games", 5); if (!D(slot) || doc_got[slot] == wt_gen) return; wt_gen = doc_got[slot]; a = J(D(slot), "items");
@@ -28,13 +28,13 @@ void() WtSum = { local float i, a, b; a = 0; b = 0; for (i = 0; i < pl_n; i++) i
 void(float g) WtFrags = {      // the points as the feed has them, a few seconds behind; the played map's own once it's in
 	local float a, i, k, n, v, m; k = 0; m = wt_ph ? J(JAt(J(g, "maps"), ig_map), "player_frags") : 0;
 	for (i = 1; i <= 2; i++) { a = J(g, i == 1 ? "team1" : "team2"); for (n = 0; n < JLen(a) && k < pl_n; n++) { v = J(m, ftos(JF(JAt(a, n), "user_id"))); if (v) wt_fr[k] = json_get_float(v); else if (!wt_ph && !Nil(J(JAt(a, n), "frags"))) wt_fr[k] = JF(JAt(a, n), "frags"); k++; } }
-	if (wt_ph && JLen(m)) WtSum();
+	if (wt_ph && JLen(m)) { WtSum(); if (wt_ph > 1) { WtOver(); wt_won = sr_us > sr_them ? 1 : sr_them > sr_us ? 2 : 0; } }      // (the word on who won goes by them too)
 };
 float() WtOver = { local float i, a, b; a = 0; b = 0; for (i = 0; i < sr_n; i++) { a += sr_win[i] == 1; b += sr_win[i] == 2; } sr_us = a; sr_them = b; return max(a, b) * 2 > ss_bestof || ig_map >= ss_bestof - 1; };
 void() WtMapEnd = {
 	local float i;
 	for (i = 0; i < sr_n - 1 && sr_map[i] != wt_map; i++) {} for (; i < sr_n - 1 && sr_win[i] && sr_map[i + 1] == wt_map; i++) {}
-	ig_map = i; WtSum(); sb_map = ""; wt_ph = WtOver() ? 2 : 1; wt_at = ui_t; wt_heard = 0; md_said = 0; md_up = 0; wt_won = sr_us > sr_them ? 1 : sr_them > sr_us ? 2 : 0;
+	ig_map = i; WtSum(); sb_map = ""; wt_ph = (WtOver() || SvKey("qwl_epilogue") != "") ? 2 : 1; wt_at = ui_t; wt_heard = 0; md_said = 0; md_up = 0; wt_won = sr_us > sr_them ? 1 : sr_them > sr_us ? 2 : 0;
 	if (wt_ph == 1) ig_t0 = ui_t; else { Stale("/api/matches"); wt_repat = 0; }
 };
 void(float id) WtStart = { WtStop(); if (q_state >= Q_FOUND && q_state <= Q_INGAME && !mocked) return; wt_on = 1; wt_id = id; wt_ph = 0; wt_live = 0; wt_seen = 0; wt_t0 = ui_t; wt_gen = -1; wt_map = ""; ig_t0 = 0; in_was = ""; wt_real = 1; };
@@ -57,7 +57,8 @@ void() WatchTick = {
 	if (wt_ph < 2) {
 		if (clientstate() == 2) wt_seen = 1; else if (wt_seen) { WtStop(); return; } else if (ui_t - wt_t0 > 40) { WtStop(); return; }
 		if (clientstate() != 2) return; WtLook(); m = cvar_string("mapname"); if (m != wt_map) { if (wt_ph == 1 && wt_map != "" && ui_t - wt_at > 1) { wt_ph = 0; wt_live = 0; } wt_map = m; }
-		if (ui_t < wt_look) return; wt_look = ui_t + 0.25; live = SvPhase() == "normal";
+		if (ui_t < wt_look) return; wt_look = ui_t + 0.25; live = (SvPhase() == "normal" && SvKey("qwl_epilogue") == "");      // (KTX's epilogue, its last map over: by it the series is, whatever the feed last said)
+	
 		if (live && !wt_ph) { if (!wt_live) wt_live = ui_t; } else if (wt_live && !live && !wt_ph) { if (ui_t - wt_live < 30) { wt_live = 0; return; } wt_live = 0; WtMapEnd(); }
 		return;
 	}

@@ -22,7 +22,7 @@ float(float a) OutQuint = { a = 1 - Clamp01(a); return 1 - a * a * a * a * a; };
 float pf_clips, mr_said;               // the tabs' counts
 // --- the shop's items
 
-string it_id[ITEMS], it_name[ITEMS], it_tier[ITEMS]; float it_kind[ITEMS], it_rar[ITEMS], it_price[ITEMS], it_feat[ITEMS], it_anim[ITEMS], it_leg[ITEMS], it_own[ITEMS];
+string it_id[ITEMS], it_name[ITEMS], it_tier[ITEMS]; float it_kind[ITEMS], it_rar[ITEMS], it_price[ITEMS], it_feat[ITEMS], it_anim[ITEMS], it_sea[ITEMS], it_evt[ITEMS], it_off[ITEMS], it_own[ITEMS];      // (the season it came with, 0 the beta's covers; sold only while its event's on; not sold now)
 float it_ready, own_got; float rune_n;      // the balance: -1 not known
 const float K_COVER = 0;
 const float K_FRAME = 1;
@@ -35,21 +35,22 @@ void() ItemsRead = {
 	for (i = 0; i < ITEMS; i++) {
 		tokenizebyseparator(it_row[i], "|");
 		it_id[i] = argv(0); it_name[i] = argv(1); k = argv(2); it_kind[i] = k == "c" ? K_COVER : k == "f" ? K_FRAME : K_AVATAR; it_tier[i] = argv(3);
-		it_rar[i] = stof(argv(4)); it_price[i] = stof(argv(5)); it_feat[i] = stof(argv(6)); it_anim[i] = stof(argv(7)); it_leg[i] = stof(argv(8));
+		it_rar[i] = stof(argv(4)); it_price[i] = stof(argv(5)); it_feat[i] = stof(argv(6)); it_anim[i] = stof(argv(7)); it_sea[i] = stof(argv(8)); it_evt[i] = stof(argv(9));
 	}
 };
 void() OwnedRead = {      // whose are yours, as the purse last said; the prices as the shop has them
 	local float s, a, i, k, n, p;
-	local string l;
+	local string l, r;
 	ItemsRead();
 	s = Get("/api/shop/balance", 60); p = Get("/api/shop/packs", 600);
 	if (!D(s) || own_got == doc_got[s] + doc_got[p]) return;
 	own_got = doc_got[s] + doc_got[p]; rune_n = JF(D(s), "runes"); a = J(D(s), "owned"); n = JLen(a); l = " ";
 	for (i = 0; i < n; i++) l = strcat(l, json_get_string(JAt(a, i)), " ");
+	a = J(J(D(p), "catalog"), "retired"); n = JLen(a); r = " "; for (i = 0; i < n; i++) r = strcat(r, json_get_string(JAt(a, i)), " ");
 	a = J(J(D(p), "catalog"), "prices");
 	for (i = 0; i < ITEMS; i++) {
 		it_own[i] = (i < 5 || strstrofs(l, strcat(" ", it_id[i], " ")) >= 0);
-		k = a ? JF(a, it_id[i]) : 0; if (k) it_price[i] = k;
+		k = a ? JF(a, it_id[i]) : 0; if (k) it_price[i] = k; it_off[i] = (i >= 5 && a && (!k || strstrofs(r, strcat(" ", it_id[i], " ")) >= 0));      // (its season's over, its event isn't on, or the server doesn't know it)
 	}
 };
 float(string id) ItemOf = { local float i; ItemsRead(); for (i = 0; i < ITEMS; i++) if (it_id[i] == id) return i; return -1; };
@@ -79,10 +80,10 @@ void(vector p, vector z, string name, string avatar, string cover, string frame,
 	if (name != "") { tf = F_DISP; ttr = 0.01; TextIn(V2(p_x, ay + av + (fr ? 40 : 22) * z_x / 270), V2(z_x, CapH(34 * z_x / 270)), Fit(name, 34 * z_x / 270, z_x * 0.92), 34 * z_x / 270, CENTER, C_WHITE); }
 };
 void(vector p, vector z, float i) ItemArt = {      // one item, as big as it goes
-	local float d;
+	local float d, k;
 	d = min(z_x, z_y); if (an_live > 0) an_live = 0;
 	if (it_kind[i] == K_COVER) Cover(p, z, it_id[i]);
-	else if (it_kind[i] == K_FRAME) { d = d * 0.92; Face(p + (z - V2(d * 0.6, d * 0.6)) * 0.5, d * 0.6, me_avatar, 0); FrameArt(p_x + z_x / 2, p_y + z_y / 2, d, it_id[i]); }
+	else if (it_kind[i] == K_FRAME) { d = d * 0.92; k = d * FrameInner(it_id[i]); Face(p + (z - V2(k, k)) * 0.5, k, me_avatar, 0); FrameArt(p_x + z_x / 2, p_y + z_y / 2, d, it_id[i]); }
 	else { d = d * 0.78; Face(p + (z - V2(d, d)) * 0.5, d, it_id[i], 0); }
 	an_live = 1;
 };
@@ -99,7 +100,7 @@ void(vector p, vector z, float i) CardThumb = {
 	if (it_kind[i] != K_FRAME) { Disc(cx, cy, av / 2 + 5 * k, C_BG, 1); Disc(cx, cy, av / 2 + 2 * k, C_WHITE, 0.22); }
 	if (it_kind[i] == K_AVATAR) Face(V2(cx - av / 2, cy - av / 2), av, it_id[i], 0);
 	else { Disc(cx, cy, av / 2, it_kind[i] == K_COVER ? C_BG : C_S1, it_kind[i] == K_COVER ? 0.8 : 1); PicC(cx, cy, av / 2, av / 2, "icon-profile", C_FAINT, 0.7); }
-	if (it_kind[i] == K_FRAME) FrameArt(cx, cy, av / 0.6, it_id[i]);
+	if (it_kind[i] == K_FRAME) FrameArt(cx, cy, av / FrameInner(it_id[i]), it_id[i]);
 	Nine(p, z, z_x * 16 / 300, "rim-dim", C_WHITE, 0.35);
 	an_live = 1;
 };
@@ -107,21 +108,31 @@ void(vector p, vector z, float i) CardThumb = {
 // --- the facets: a low-poly pattern, its pieces lighting in waves from its top left
 
 const float FASP = 1.39535;
-void(vector p, vector z, vector at, float w, vector c, float fade) FacetWaves = {      // seen in p, z; the pattern w wide from at; fade: out to the right 1, the left -1
-	local float i, j, j0, since, s, e, lit, v, k, x, fx, fy;
-	Clip(p, z); ui_add = 1;
+float fw_t, fw_n, fw_i[FACETS], fw_x[FACETS], fw_y[FACETS], fw_v[FACETS];      // the lit ones, this frame: which, where, how much
+void() FacetsLit = {      // once a frame: a pattern cut to a shape is drawn in many parts
+	local float i, j, j0, since, s, e, lit, v, k;
+	if (fw_t == ui_t) return;
+	fw_t = ui_t; fw_n = 0;
 	for (i = 0; i < FACETS; i++) {
-		fx = at_x + fa_x[i] * w; fy = at_y + fa_y[i] * w / FASP;
-		if (fx > clip_p_x + clip_z_x || fy > clip_p_y + clip_z_y || fx + 0.19333 * w < clip_p_x || fy + 0.24884 * w / FASP < clip_p_y) continue;
 		since = ui_t - fa_diag[i] * 4; j0 = floor(since / 2.5); v = 0;
 		for (j = j0 - 1; j <= j0; j++) {
-			s = since - j * 2.5; k = Mod(2 * j * 126 + i, 9973);
-			if (s >= 2.4 || Hash(k) >= 0.5) continue;
+			s = since - j * 2.5; if (s >= 2.4) continue;
+			k = Mod(2 * j * 126 + i, 9973); if (Hash(k) >= 0.5) continue;
 			e = s < 0.8 ? s / 0.8 : 1 - (s - 0.8) / 1.6; lit = e * e * (3 - 2 * e) * (0.45 + 0.55 * Hash(k + 126)); v = max(v, lit);
 		}
-		v = v * fa_fade[i];
-		if (fade) { x = (fx + 0.0967 * w - p_x) / z_x; v = v * max(0, fade > 0 ? 1 - x : x); }
-		if (v > 0.01) SubPic(V2(fx, fy), V2(0.19333 * w, 0.24884 * w / FASP), "stage-poly-facets", V2(Mod(i, 16) / 16, floor(i / 16) / 8), '0.0625 0.125 0', c, 0.4 * v);
+		v = v * fa_fade[i]; if (v <= 0.01) continue;
+		fw_i[fw_n] = i; fw_x[fw_n] = fa_x[i]; fw_y[fw_n] = fa_y[i]; fw_v[fw_n] = v; fw_n++;
+	}
+};
+void(vector p, vector z, vector at, float w, vector c, float fade) FacetWaves = {      // seen in p, z; the pattern w wide from at; fade: out to the right 1, the left -1
+	local float n, i, v, x, fx, fy, tw, th, x0, x1, y0, y1;
+	Clip(p, z); if (clip_z_x <= 0 || clip_z_y <= 0) { ClipEnd(); return; }
+	FacetsLit(); ui_add = 1; tw = 0.19333 * w; th = 0.24884 * w / FASP; x0 = clip_p_x - tw; x1 = clip_p_x + clip_z_x; y0 = clip_p_y - th; y1 = clip_p_y + clip_z_y;
+	for (n = 0; n < fw_n; n++) {
+		fy = at_y + fw_y[n] * w / FASP; if (fy > y1 || fy < y0) continue;
+		fx = at_x + fw_x[n] * w; if (fx > x1 || fx < x0) continue;
+		v = fw_v[n]; if (fade) { x = (fx + 0.0967 * w - p_x) / z_x; v = v * max(0, fade > 0 ? 1 - x : x); if (v <= 0.01) continue; }
+		i = fw_i[n]; SubPic(V2(fx, fy), V2(tw, th), "stage-poly-facets", V2(Mod(i, 16) / 16, floor(i / 16) / 8), '0.0625 0.125 0', c, 0.4 * v);
 	}
 	ui_add = 0; ClipEnd();
 };
@@ -130,7 +141,7 @@ void(vector p, vector z, vector c, float a, float fade, float tile) FacetBand = 
 	tw = tile > 0 ? tile : z_x; n = ceil(z_x / tw - 0.001); strips = fade ? bound(2, ceil(a / 0.01), 24) : 1; sw = z_x / strips;
 	for (s = 0; s < strips; s++) {
 		Clip(V2(fade < 0 ? p_x + z_x - (s + 1) * sw : p_x + s * sw, p_y), V2(sw, z_y));
-		for (k = floor(s * sw / tw); k < n && k * tw < (s + 1) * sw; k++) PicT(V2(fade < 0 ? p_x + z_x - (k + 1) * tw : p_x + k * tw, p_y), V2(tw, tw / FASP), "stage-poly", c, fade ? a * (1 - (s + 0.5) / strips) : a);
+		if (clip_z_x > 0 && clip_z_y > 0) for (k = floor(s * sw / tw); k < n && k * tw < (s + 1) * sw; k++) PicT(V2(fade < 0 ? p_x + z_x - (k + 1) * tw : p_x + k * tw, p_y), V2(tw, tw / FASP), "stage-poly", c, fade ? a * (1 - (s + 0.5) / strips) : a);
 		ClipEnd();
 	}
 	o = PushA(min(1, a / 0.3));

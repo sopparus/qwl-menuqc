@@ -100,7 +100,7 @@ void(float id) DynPress = {
 	else if (k == A_URL) { if (!WebOpen(s)) Toast("Copied", s, 2); }
 	else if (k == A_WATCH) { if (s != "") { Sound("confirm"); WtStream(s); localcmd(strcat("qtvplay ", s, "\n")); MenuShow(0); } else Sound("back"); }
 	else if (k == A_OVER) OverSet(s);
-	else if (k == A_OLD) { if (f) { Gamma(0); localcmd("quit\n"); } else { if (!WebOpen(old_at)) old_copied = ui_t; Sound("tick"); } }
+	else if (k == A_OLD) { if (f) QuitNow(); else { if (!WebOpen(old_at)) old_copied = ui_t; Sound("tick"); } }
 	else if (k == A_NONE) return;
 	else if (k == A_REEL) { reel_at[stof(s)] = reel_at[stof(s)] + f; Sound("tick"); }
 	else if (k == P_LSORT) { if (st_by == f) st_least = !st_least; else { st_by = f; st_least = (f == 0 && !sh_cat); } st_catn = sh_cat; st_page = 0; Sound("tick"); }

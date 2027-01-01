@@ -156,7 +156,7 @@ float sm_tab;
 void(float k) MapsBox = {
 	local float s, a, n, i, rows, tw, th, gh, x, y, P, w, c; local string t; local vector p, z;
 	s = Get("/api/season/maps", 600); a = J(D(s), "modes"); n = JLen(a); rows = 2; if (sm_tab < 0 && n) { sm_tab = 0; for (i = 0; i < n; i++) if (JS(JAt(a, i), "mode") == ModeId(mode_pick)) sm_tab = i; }
-	for (i = 0; i < n; i++) rows = max(rows, ceil(JLen(J(JAt(a, i), "maps")) / 4)); w = 980 * W; tw = (w - 42 * W) / 4; th = tw * 9 / 16; gh = rows * th + (rows - 1) * 14 * W; i = JF(J(D(s), "season"), "number"); t = JS(J(D(s), "season"), "name"); if (!i) t = "THIS SEASON"; else if (t == "") t = strcat("SEASON ", ftos(i)); DlgBtn(Do(A_OVER, "", 0), BTN_MUTED, "CLOSE"); DialogBegin(w, CapH(13 * W) + CapH(10 * W) + 98 * W + gh, "SEASON MAPS", strtoupper(t), C_ACCENT, k); x = dg_p_x; y = dg_p_y;
+	for (i = 0; i < n; i++) rows = max(rows, ceil(JLen(J(JAt(a, i), "maps")) / 4)); w = 980 * W; tw = (w - 42 * W) / 4; th = tw * 9 / 16; gh = rows * th + (rows - 1) * 14 * W; i = J(D(s), "season"); t = JF(i, "number") ? SeasonName(i) : "THIS SEASON"; DlgBtn(Do(A_OVER, "", 0), BTN_MUTED, "CLOSE"); DialogBegin(w, CapH(13 * W) + CapH(10 * W) + 98 * W + gh, "SEASON MAPS", t, C_ACCENT, k); x = dg_p_x; y = dg_p_y;
 	TBody(); TextAt(V2(x, y), "The maps each queue plays. Every match's map vote is drawn from its queue's pool.", 13 * W, C_FG2); y += CapH(13 * W) + 26 * W; t = ""; for (i = 0; i < n; i++) t = strcat(t, i ? "|" : "", strtoupper(JS(JAt(a, i), "label"))); if (n > 1) Chips(V2(x, y), 34 * W, 12 * W, t, sm_tab, PY_TAB, ""); y += 56 * W; P = n ? J(JAt(a, sm_tab), "maps") : 0; c = JLen(P);
 	if (n) { t = strcat(Count(c, "MAP", "MAPS"), " IN ROTATION"); Label(V2(x, y), t, 10 * W, 0.32, C_FG2); i = LabelW(t, 10 * W, 0.32); t = JS(JAt(a, sm_tab), "mode"); if (t == "2on2" || t == "4on4") Label(V2(x + i + 12 * W, y), strcat("-  ", t, " TEAM PLAYS THIS POOL TOO"), 10 * W, 0.3, C_DIM); } y += CapH(10 * W) + 16 * W; z = V2(tw, th); if (doc_st[s] == 3) Fetching(V2(x, y), V2(w, gh), s, "THE MAP POOLS"); else if (n && !c) LabelIn(V2(x, y), V2(w, gh), "NO MAPS HAVE BEEN CHOSEN FOR THIS SEASON YET", 11 * W, 0.2, CENTER, C_DIM);
 	for (i = 0; i < (n ? c : 8); i++) { p = V2(x + Mod(i, 4) * (tw + 14 * W), y + floor(i / 4) * (th + 14 * W)); if (!n) { Card(p, z, C_BOXHOT, 1); continue; } t = json_get_string(JAt(P, i)); MapShot(p, z, t, RAD); Nine(p + V2(1, th * 0.4), V2(tw - 2, th * 0.6 - 1), RAD, "rr-shade-bottom", C_WHITE, 0.8); Nine(p + V2(10 * W, 10 * W), V2(28 * W, 18 * W), 4 * W, "rr-white", C_BLACK, 0.6); LabelIn(p + V2(10 * W, 10 * W), V2(28 * W, 18 * W), Two(i + 1), 9 * W, 0.2, CENTER, C_WHITE); ShadowLabel(p + V2(14 * W, th - 14 * W - CapH(20 * W)), t, 20 * W, 0.03, tw - 28 * W, C_WHITE, 1); }
@@ -166,9 +166,10 @@ void(float k) MapsBox = {
 // --- the page
 
 float pl_view;      // what PLAY showed: 1 the queues, 2 the lobby
+void() OvWatch;                // (overlap.qc)
 void() PlayPage = {
 	local float t, x0, x1, th, gap, cx, tw, ty, top, bar, i, e, o, st, out, v;
-	v = CustomUp() ? 2 : 1; if (v != pl_view) { if (pl_view) { menu_t0 = ui_t; Sound("whoosh"); sc_to = 0; sc_pos = 0; drop_on = ""; } pl_view = v; } if (v == 2) { CustomPage(); return; } sc_max = 0;
+	v = CustomUp() ? 2 : 1; if (v != pl_view) { if (pl_view) { menu_t0 = ui_t; Sound("whoosh"); sc_to = 0; sc_pos = 0; drop_on = ""; } pl_view = v; } if (v == 2) { CustomPage(); return; } sc_max = 0; OvWatch();
 	t = ui_t - menu_t0; x0 = 70 * W; x1 = CW - 70 * W; th = 84 * W; gap = 14 * W; cx = CW / 2; tw = (x1 - x0 - (MODES - 1) * gap) / MODES; ty = BAR_H + 28 * W; top = ty + th + 46 * W; bar = PB - 120 * W;
 	for (i = 0; i < MODES; i++) { e = In(t, 0.05 + 0.05 * i, 0.35); o = PushA(e); ModeTile(i, V2(x0 + i * (tw + gap), ty - 16 * W * (1 - e)), V2(tw, th), t); PopA(o); }
 	if (col_mode != mode_pick) { col_prev = col_mode; col_mode = mode_pick; col_t0 = ui_t; } Showcase(V2(cx - 150 * W, bar - 424 * W), V2(x1 - cx + 150 * W, 360 * W), top, In(t, 0.28, 0.6), t);

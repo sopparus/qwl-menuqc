@@ -17,6 +17,9 @@ const float H_COPY = 9;
 const float H_CLOSE = 10;
 const float H_SIGNOUT = 11;
 const float H_POTG = 13;
+const float H_QUIT = 26;         // the top bar's quit...
+const float H_QUITYES = 27;      // ...what it asks
+const float H_AWAY = 28;         // ready, out of the ready check while the rest say so
 const float H_RETRY = 14;
 const float H_REPORT = 15;
 const float H_TILE = 16;         // ...the modes
@@ -54,6 +57,8 @@ void(vector p, vector z, string n) Plate = { PlateT(p, z, n, '1 1 1'); };
 string nav_names = "LADDER|SHOP|CLANS|TOURNAMENTS|ACTIVE GAMES|RECENT GAMES|SCHEDULE|CLIPS";
 string nav_brief = "LADDER|SHOP|CLANS|TOURNEYS|ACTIVE|RECENT|SCHEDULE|CLIPS";
 string nav_icons = "icon-ladder|icon-shop|icon-clans|icon-tournaments|icon-active|icon-recent|icon-schedule|icon-clips";
+float() LiveGames = {           // anything being played: a green dot after ACTIVE GAMES, as on the site
+	return JLen(J(D(Get("/api/active-games", 15)), "items")) > 0; };
 float(float i) NavScr = { return i == 0 ? SCR_LADDER : i == 1 ? SCR_SHOP : i == 2 ? SCR_CLANS : i == 3 ? SCR_TOURN : i == 4 ? SCR_ACTIVE : i == 5 ? SCR_RECENT : i == 6 ? SCR_SCHEDULE : SCR_CLIPS; };
 float() NavOn = { return scr == SCR_MATCH ? SCR_RECENT : scr == SCR_CLAN ? SCR_CLANS : scr == SCR_EVENT ? SCR_TOURN : scr; };
 string() TopTabs;               // (pages.qc) the page's own tabs, in the nav's place...
@@ -112,7 +117,9 @@ float(float from, float n, float x, float x1) NavWing = {      // where its last
 	}
 	for (i = 0; i < n; i++) {
 		s = Part(brief ? nav_brief : nav_names, from + i); tf = F_DISP; ttr = 0.06; w = TextW(s, 19); id = Do(A_GO, "", NavScr(from + i)); sel = NavOn() == NavScr(from + i);
-		NavCell(V2(x - gap / 2, TB_Y), V2(w + gap, TB_H), id, sel); tf = F_DISP; ttr = 0.06; TextIn(V2(x, TB_Y), V2(w, TB_H), s, 19, LEFT, (sel || HotK(id) > 0.5) ? C_WHITE : C_FG); x += w + gap;
+		NavCell(V2(x - gap / 2, TB_Y), V2(w + gap, TB_H), id, sel); tf = F_DISP; ttr = 0.06; TextIn(V2(x, TB_Y), V2(w, TB_H), s, 19, LEFT, (sel || HotK(id) > 0.5) ? C_WHITE : C_FG);
+		if (from + i == 4 && LiveGames()) Disc(x + w + gap / 4, TB_Y + TB_H / 2, 3, C_WIN, 0.45 + 0.55 * (0.5 + 0.5 * sin(ui_t * 4)));      // (in the gap: the labels never move for it)
+		x += w + gap;
 	}
 	return x - gap;
 };
@@ -120,17 +127,18 @@ float() Account = {      // what's yours at the bar's right end: where it begins
 	local float right, id, w;
 	right = CW;
 	if (scr != SCR_SIGNIN) {
-		NavCell(V2(CW - 62, TB_Y), V2(62, TB_H), H_GEAR, (scr == SCR_SETTINGS || scr == SCR_SETUP));
-		PicC(CW - 31, TB_Y + TB_H / 2, 22, 22, "icon-gear", C_WHITE, (Hot(H_GEAR) || (scr == SCR_SETTINGS || scr == SCR_SETUP)) ? 1 : 0.75);
-		right -= 62;
+		NavCell(V2(CW - 50, TB_Y), V2(50, TB_H), H_QUIT, 0); PicC(CW - 25, TB_Y + TB_H / 2, 22, 22, "icon-power", C_WHITE, Hot(H_QUIT) ? 1 : 0.75); Tip(H_QUIT, "QUIT"); right -= 50;
+		NavCell(V2(right - 50, TB_Y), V2(50, TB_H), H_GEAR, (scr == SCR_SETTINGS || scr == SCR_SETUP));
+		PicC(right - 25, TB_Y + TB_H / 2, 22, 22, "icon-gear", C_WHITE, (Hot(H_GEAR) || (scr == SCR_SETTINGS || scr == SCR_SETUP)) ? 1 : 0.75);
+		right -= 50;
 	}
 	if (me_state) {
 		id = Do(A_PLAYER, me_name, 0);
 		NavCell(V2(right - 56, TB_Y), V2(56, TB_H), id, scr == SCR_PROFILE);
 		Avatar(V2(right - 48, TB_Y + 8), V2(40, 40), AvCell(me_avatar), 0, 1); right -= 56;
-		AccountCell(right - 29, "icon-changelog", 22, NewsNew(), C_ACCENT, "news", 58); right -= 58;
-		w = UnreadAll(); if (!w) w = Asked(); AccountCell(right - 29, "icon-friends", 24, w ? w : FriendsOn(), w ? C_ACCENT : C_WINDEEP, "friends", 58); right -= 58;      // (messages first: someone's waiting on you)
-		AccountCell(right - 29, "icon-bell", 22, Unread(), C_ACCENT, "bell", 58); right -= 58;
+		AccountCell(right - 24, "icon-changelog", 22, NewsNew(), C_ACCENT, "news", 48); right -= 48;
+		w = UnreadAll(); if (!w) w = Asked(); AccountCell(right - 24, "icon-friends", 24, w ? w : FriendsOn(), w ? C_ACCENT : C_WINDEEP, "friends", 48); right -= 48;      // (messages first: someone's waiting on you)
+		AccountCell(right - 24, "icon-bell", 22, Unread(), C_ACCENT, "bell", 48); right -= 48;
 	}
 	return right;
 };
@@ -153,6 +161,24 @@ void() SubNav = {      // the page's tabs on their band under the bar, easing fr
 	Clip(V2(68, BAR_H + 12), V2(sn_w, 44)); i = TopTabs() != ""; tab_base = i ? 100 : 0; nc_rad = 6.16; TabCells(68, BAR_H + 12, 44, px, pad, s, i ? pg_sub[scr] : pg_tab[scr], ui_t - sn_t0, 0); nc_rad = 0; tab_base = 0; ClipEnd();
 };
 const float SUB_END = 126;       // where a page with a sub-bar starts
+
+// --- quitting, asked first: the top bar's button, ESC on HOME. What it does to what you're in the middle of
+void(string what) OverSet;
+void() QuitNow = { Gamma(0); localcmd("quit force\n"); };      // ("force": cl_confirmquit would have it ask again)
+void(float k) QuitBox = {
+	local string s;
+	s = q_state == Q_SEARCH ? "You're searching for a match. Quitting ends the search."
+	  : (q_state >= Q_FOUND && q_state <= Q_LOBBY) ? "Your match is about to start. Quitting leaves the others waiting for you."
+	  : q_state == Q_INGAME ? "You're in a match. Quitting leaves it: start the game again right away to rejoin."
+	  : "The game closes and you're back at your desktop.";
+	DlgBtn(H_QUITYES, BTN_PRIMARY, "QUIT"); DlgBtn(Do(A_OVER, "", 0), BTN_MUTED, "CANCEL");
+	DialogBegin(460 * W, ParaH(s, 15 * W, 460 * W, 22 * W), "QWLEAGUE", "QUIT THE GAME?", C_ACCENT, k); Para(dg_p, s, 15 * W, dg_z_x, 22 * W, C_FG2); DialogEnd();
+};
+float(float key) QuitKey = {      // the keys are its while it's up: ESC no, ENTER yes
+	if (over != "quit" || key == K_MOUSE1 || key == K_MOUSE2 || key == 96 || key == 126) return 0;
+	if (key == K_ESC || key == K_BACK) { OverSet(""); Sound("back"); } else if (key == K_ENTER || key == 172) QuitNow();
+	return 1;
+};
 
 float nv_who, nv_t0;            // whose tabs the bar holds (-1: the pages'), and since when
 void() TopBar = {

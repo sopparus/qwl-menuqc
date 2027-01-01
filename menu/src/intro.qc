@@ -82,7 +82,7 @@ void() IntroTick = {
 void(float at, string s) InCue = { if (in_heard < at && in_t >= at) Sound(s); };
 void(float at) InCueMap = {
 	if (in_heard >= at || in_t < at) return;
-	if (strstrofs(" aerowalk bravado dm2 dm3 dm4 dm6 e1m2 schloss skull steam ztndm3 ", strcat(" ", in_map, " ")) >= 0) Sound(strcat("map/", in_map));
+	if (strstrofs(" aerowalk bravado dm2 dm3 dm4 dm6 e1m2 qube schloss skull steam ztndm3 ", strcat(" ", in_map, " ")) >= 0) Sound(strcat("map/", in_map));
 	else Sound(strcat("mapno/map", ftos(in_no + 1)));
 };
 

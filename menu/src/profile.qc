@@ -26,7 +26,8 @@ float pf_s;                            // the profile's own answer (slot)
 string pf_drop;
 
 string() ProfileTabs = { return strcat("OVERVIEW|MATCHES|STATISTICS|MASTERY|ACHIEVEMENTS|RELICS|CLIPS", (pg_arg == "" || pg_arg == me_name) ? "|CUSTOMIZATION" : ""); };
-string() ProfileSubs = { return pg_tab[SCR_PROFILE] == PF_CUSTOM ? "PROFILE|HERO" : ""; };
+float() HeroOn = { return cvar("qwl_hero"); };      // CUSTOMIZATION's HERO, put away for now as the client has it (qwl_hero 1: there). He still stands on PLAY and in the line-ups
+string() ProfileSubs = { return (HeroOn() && pg_tab[SCR_PROFILE] == PF_CUSTOM) ? "PROFILE|HERO" : ""; };
 string(string tail) UserPath = { return strcat("/api/user/", uri_escape(pf_who), tail); };
 float() SeasonNow = {
 	local float a, i, n;
@@ -301,7 +302,7 @@ float(float m) HistShown = {
 float(float x, float y, float w) MatchesTab = {
 	local float s, a, n, i, j, k, e, o, wn, ls, t, y0;
 	local string day, was, c;
-	y0 = y; y += OVT + 18 * W; s = Get(UserPath("/matches?limit=50"), 45); a = J(D(s), "items"); n = JLen(a); SectionTitle(V2(x, y0), V2(w, OVT), "MATCH HISTORY", ""); k = 0; was = "";
+	y0 = y; y += OVT + 18 * W; s = Opt("hseason") ? PfSeason(SeasonPicked("hseason", 1)) : Get(UserPath("/matches?limit=50"), 45); a = J(D(s), "items"); n = JLen(a); SectionTitle(V2(x, y0), V2(w, OVT), "MATCH HISTORY", ""); k = 0; was = "";
 	for (i = 0; i < n; i++) {
 		if (!HistShown(JAt(a, i))) continue;
 		e = ViewIn(1 + min(k, 14), 0.025, 0.5); o = PushA(e); day = DKey(On(JAt(a, i), "received_at"));
@@ -314,8 +315,9 @@ float(float x, float y, float w) MatchesTab = {
 		if (y + 92 * W > BAR_H && y < CH) HistoryRow(V2(x, y + 10 * W * (1 - e)), V2(w, 92 * W), JAt(a, i));
 		PopA(o); y += 102 * W; k++;
 	}
-	if (!k) { Box(V2(x, y), V2(w, 100 * W), C_BOX); if (!D(s)) Fetching(V2(x, y), V2(w, 100 * W), s, "MATCHES"); else BodyIn(V2(x, y), V2(w, 100 * W), n ? "No matches for these filters yet." : "No matches yet.", 12 * W, CENTER, C_DIM); y += 100 * W; }
-	o = PushA(ViewIn(0, 0, 0.5)); Dropdown("hres", V2(x + w - 680 * W, y0), V2(180 * W, OVD), "ALL RESULTS|WINS|LOSSES", Opt("hres"), 0);
+	if (!k) { Box(V2(x, y), V2(w, 100 * W), C_BOX); if (!D(s)) Fetching(V2(x, y), V2(w, 100 * W), s, "MATCHES"); else BodyIn(V2(x, y), V2(w, 100 * W), (n || Opt("hseason")) ? "No matches for these filters yet." : "No matches yet.", 12 * W, CENTER, C_DIM); y += 100 * W; }
+	o = PushA(ViewIn(0, 0, 0.5)); Dropdown("hseason", V2(x + w - 890 * W, y0), V2(200 * W, OVD), strcat("ALL SEASONS|", LadderSeasons()), Opt("hseason"), 0);
+	Dropdown("hres", V2(x + w - 680 * W, y0), V2(180 * W, OVD), "ALL RESULTS|WINS|LOSSES", Opt("hres"), 0);
 	Dropdown("htype", V2(x + w - 490 * W, y0), V2(240 * W, OVD), "ALL GAME TYPES|RANKED|TEAM|QUICK PLAY|TOURNAMENTS|CUSTOM", Opt("htype"), 0);
 	Dropdown("hmode", V2(x + w - 240 * W, y0), V2(240 * W, OVD), "ALL MODES|1ON1|AIM|2ON2|4ON4|4ON4 X", Opt("hmode"), 0); PopA(o);
 	return y;

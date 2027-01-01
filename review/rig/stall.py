@@ -23,7 +23,7 @@ def until(f, secs):
         time.sleep(.3)
     return False
 if what == 'ready':
-    r = ses('ready_check', 1, 3, new=False, ready_deadline_at=time.time() - 7); r['id'] = i; r['players'][0]['ready'] = True; put(r); c.wait(1.5); say(g('q_state') == 3, 'ready, waiting for the other'); c.key('Escape'); c.wait(.4); say(g('away_id') == 0, 'ESC does nothing before it has stalled'); c.wait(3.5); pic(0)
+    r = ses('ready_check', 1, 3, new=False, ready_deadline_at=time.time() - 7); r['id'] = i; r['players'][0]['ready'] = True; put(r); c.wait(1.5); say(g('q_state') == 3, 'ready, waiting for the other'); c.key('Escape'); c.wait(.4); say(g('away_id') == i, 'ready: ESC steps out at once'); c.click(565, 524); c.wait(.8); say(g('away_id') == 0, 'RETURN: back'); c.wait(3.5); pic(0)
 elif what == 'vote':
     stage('banning', vote_deadline_at=time.time() - 12); c.wait(1.5); say(g('q_state') == 4, 'the vote'); c.key('Escape'); c.wait(.4); say(g('away_id') == 0, 'ESC does nothing before it has stalled'); c.wait(4); pic(0)
 else:

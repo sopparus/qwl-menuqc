@@ -93,6 +93,7 @@ void(float in) ReadyButton = {
 		Card(p, z, C_S3, 1); w = HeadW("YOU'RE READY", 18);
 		PicT(p + V2((260 - w - 26) / 2, 18), V2(16, 16), "icon-check", C_WIN, 1);
 		HeadIn(p + V2((260 - w - 26) / 2 + 26, 0), V2(w, 52), "YOU'RE READY", 18, LEFT, C_FG2);
+		Button(H_AWAY, p + V2(280, 7), V2(170, 38), BTN_MUTED, clientstate() == 2 ? "BACK TO GAME" : "MINIMIZE");
 	}
 	PopA(o);
 };
@@ -456,6 +457,7 @@ void(float t) Lobby = {
 	}
 };
 
+string() OvLine;                // (overlap.qc)
 void() ReadyModal = {
 	local float up, t, ec, grow, out, slim, in, btn, sh, h, o, fade, e;
 	local vector c;
@@ -486,6 +488,7 @@ void() ReadyModal = {
 		if (in > 0) ReadyCards(t, in, c);
 		if (ec < 0) ReadyButton(btn);
 		if (q_state == Q_READY) LabelIn(V2(0, strip_p_y + strip_z_y + 14), V2(CW, 16), Stalled(), 11, 0.3, CENTER, C_LOSS);      // (waited out, and still on)
+		if (ec < 0 && btn > 0 && (q_state == Q_FOUND || Stalled() == "")) { e = PushA(btn); BodyIn(V2(0, strip_p_y + strip_z_y + 14), V2(CW, 16), OvLine(), 15, CENTER, C_GOLD); PopA(e); }      // (an official game of yours near)
 		if (ec >= 0.3) { e = PushA(OutCubic(Clamp01((ec - 0.3) / 0.2))); Entering("ENTERING LOBBY", 0); PopA(e); }
 	}
 	PopA(o);

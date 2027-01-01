@@ -12,7 +12,8 @@ up for review. Nothing is released. See [STATUS.md](STATUS.md).
 
 ## Needs
 - An ezQuake with MenuQC, from 28 December 2026 or later. That will be 3.7; the released 3.6.9 is too old.
-- The art, models and sounds (about 300 MB). They belong to the QWLeague client and aren't in this repo.
+- The art, models and sounds (about 400 MB). They're QWLeague's, all rights reserved, and aren't in this repo: see their
+  [ART-LICENSE.md](https://github.com/niQQe/ezquake-qwleague/blob/dev/ART-LICENSE.md). The menu uses the art with their OK (1 January 2027).
 - `+pr_enable_uriget 1` on ezQuake's command line, so the menu may talk to the site.
 
 ## Read
@@ -43,4 +44,4 @@ up for review. Nothing is released. See [STATUS.md](STATUS.md).
 The scripts expect the repo at `~/qwl-menuqc`.
 
 ## Licence
-GPL-2.0, see [LICENSE](LICENSE), as ezQuake and the client it's modelled on.
+GPL-2.0, see [LICENSE](LICENSE), as ezQuake and the client it's modelled on. It covers the code. QWLeague's art, sounds, name and logo aren't ours to license.

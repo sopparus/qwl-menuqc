@@ -19,14 +19,15 @@ const vector C_PLATE = '0.1255 0.1255 0.1529';
 const vector C_SLOT = '0.0784 0.0824 0.0980';
 
 // --- the report read: a line a player a map, then one a player for the whole of it, then the sides'
-const float MR_P = 8;
+const float MR_P = 8;                  // a map's players, at most...
+const float MR_PS = 16;                // ...and a series': subs swap in between its maps
 const float MR_M = 10;                 // nine maps, and all of them together (MR_ALL)
 const float MR_ALL = 9;
-const float MR_SIDE = 80;              // the sides' lines: +1, +2 the series'; +3 one being drawn
-const float MR_LINES = 84;
+const float MR_SIDE = 88;              // the sides' lines: +1, +2 the series'; +3 one being drawn
+const float MR_LINES = 92;
 const float MV = 20;                   // figures a line, summed as they are: frags deaths suicides tk given taken ew ya ra mh sg_h sg_a lg_h lg_a rl_t rl_k rl_d q p r
-float  mr_v[1680];
-string ml_name[84], ml_user[84], ml_av[84], ml_cov[84], ml_fr[84]; float ml_team[84], ml_rat[84], ml_was[84], ml_now[84], ml_rk[84], ml_pl[84];
+float  mr_v[1840];
+string ml_name[92], ml_user[92], ml_av[92], ml_cov[92], ml_fr[92]; float ml_team[92], ml_rat[92], ml_was[92], ml_now[92], ml_rk[92], ml_pl[92];
 string mm_map[10], mm_mvp[10]; float mm_n[10], mm_demo[10], mm_id[10], mm_win[10], mm_t1[10], mm_t2[10], mm_dur[10];
 float  mr_id, mr_got, mr_maps, mr_un_n, mr_team, mr_win, mr_s1, mr_s2, mr_bo, mr_fixed, mr_ff, mr_goto;
 string mr_un[9], mr_tn[3], mr_tg[3]; string mr_mode;
@@ -62,10 +63,10 @@ string(float l) MlWho = { return ml_user[l] != "" ? ml_user[l] : ml_name[l]; };
 float(float l) MlMe = { return ml_user[l] != "" && strtolower(ml_user[l]) == strtolower(me_name); };
 void(float d) MrRead = {
 	local float s, a, i, j, k, m, n, r, l, q, t1, t2;
-	local float rn[8];
+	local float rn[16];
 	s = J(d, "series"); if (Nil(s)) s = 0;
 	mr_mode = JS(d, "mode"); mr_tn[1] = ""; mr_tn[2] = ""; mr_tg[1] = ""; mr_tg[2] = ""; mr_un_n = 0; mr_potm = 0; mr_ff = 0; mr_fixed = 0; mr_bo = 1; t1 = 0; t2 = 0;
-	a = J(d, "players"); r = J(J(d, "raw"), "players"); n = min(MR_P, JLen(a)); mm_n[MR_ALL] = 0; mm_dur[MR_ALL] = 0;
+	a = J(d, "players"); r = J(J(d, "raw"), "players"); n = min(s ? MR_PS : MR_P, JLen(a)); mm_n[MR_ALL] = 0; mm_dur[MR_ALL] = 0;
 	// the report's own list first, where the series' goes: whose points moved, the sides' names
 	for (i = 0; i < n; i++) {
 		MrLine(i, JAt(a, i), r ? JAt(r, i) : 0); k = ml_team[i]; t1 += k == 1; t2 += k == 2;
@@ -90,17 +91,17 @@ void(float d) MrRead = {
 		mr_potm = J(s, "player_of_match"); if (!JLen(mr_potm)) mr_potm = 0;
 	}
 	// everyone over the maps: summed, their rating the mean
-	local string nm[8]; local float w0[8], w1[8], rk[8], pl[8]; local string av[8];
+	local string nm[16]; local float w0[16], w1[16], rk[16], pl[16]; local string av[16];
 	for (i = 0; i < n; i++) { l = s ? MR_ALL * MR_P + i : i; nm[i] = strtolower(s ? ml_name[l] : MlWho(l)); w0[i] = ml_was[l]; w1[i] = ml_now[l]; rk[i] = ml_rk[l]; pl[i] = ml_pl[l]; av[i] = ml_av[l]; }
 	for (i = 1; i < 3; i++) { MrZero(MR_SIDE + i); ml_team[MR_SIDE + i] = i; }
-	for (i = 0; i < 8; i++) { MrZero(MR_ALL * MR_P + i); rn[i] = 0; }
+	for (i = 0; i < MR_PS; i++) { MrZero(MR_ALL * MR_P + i); rn[i] = 0; }
 	k = 0;
 	for (m = 0; m < mr_maps; m++) {
 		mm_dur[MR_ALL] = mm_dur[MR_ALL] + mm_dur[m];
 		for (i = 0; i < mm_n[m]; i++) {
 			l = m * MR_P + i; if (ml_team[l]) MrAdd(MR_SIDE + ml_team[l], l);
 			for (j = 0; j < k && strtolower(MlWho(MR_ALL * MR_P + j)) != strtolower(MlWho(l)); j++) {}
-			if (j >= MR_P) continue;
+			if (j >= MR_PS) continue;
 			q = MR_ALL * MR_P + j;
 			if (j == k) { k++; ml_name[q] = ml_name[l]; ml_user[q] = ml_user[l]; ml_av[q] = ml_av[l]; ml_cov[q] = ml_cov[l]; ml_fr[q] = ml_fr[l]; ml_team[q] = ml_team[l]; }
 			MrAdd(q, l); if (ml_rat[l] >= 0) { ml_rat[q] = (max(0, ml_rat[q]) * rn[j] + ml_rat[l]) / (rn[j] + 1); rn[j] = rn[j] + 1; }
@@ -189,7 +190,7 @@ void(float x, float cy, float w, float l) MsRank = {      // their rank as the g
 	Nine(bp, bz, 3 * W, "rr-white", C_GROOVE, 1); BarPart(bp, bz, 3 * W, 0, f0, tc, 1); BarPart(bp, bz, 3 * W, f0, f1, d >= 0 ? C_WIN : C_LOSS, d >= 0 ? 1 : 0.45);
 };
 string(float l, float qp) MsUnrated = { return qp ? "QUICK PLAY" : (!ml_was[l] || !ml_now[l]) ? "UNRANKED GAME" : ml_pl[l] ? "PLACEMENTS COMPLETE" : "PLACEMENT GAME"; };
-float mr_by[8];
+float mr_by[16];
 float(float t) MrSort = {      // a side's by rating, the best first
 	local float i, j, n, l;
 	n = 0;
@@ -267,7 +268,7 @@ void(vector p, float l, float rule, float n) MrRow = {      // a player's; the w
 };
 float(float x, float y, float w, float m) MrTable = {      // over what it stands on
 	local float c, g0, i, j, k, n, t, l, v, lo, any, row, o, sm, cx, gx;
-	local float ord[8];
+	local float ord[16];
 	local vector p;
 	n = mm_n[m]; sm = 0; for (c = 0; c < MC_COLS; c++) sm += c == MC_QWLR ? 1.7 : c == MC_F ? 1.15 : 1; mt_at[0] = 200 * W; for (c = 0; c < MC_COLS; c++) mt_at[c + 1] = mt_at[c] + (w - 200 * W) * (c == MC_QWLR ? 1.7 : c == MC_F ? 1.15 : 1) / sm;
 	any = 0; for (i = 0; i < n; i++) { l = m * MR_P + i; if (ml_rat[l] >= 0) any = 1; for (j = i; j > 0; j--) { k = ord[j - 1]; if (mr_v[k * MV] > mr_v[l * MV] || (mr_v[k * MV] == mr_v[l * MV] && mr_v[k * MV + 1] <= mr_v[l * MV + 1])) break; ord[j] = k; } ord[j] = l; }

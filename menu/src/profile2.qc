@@ -235,6 +235,19 @@ float(float x, float y, float w) AchTab = {
 // --- RELICS: a room, the one picked hanging in its light
 
 void(float cx, float cy, float h, vector c, float k) RelicLight = { ui_add = 1; PicC(cx, cy, h * 0.5, h * 2.6, "relic-shaft", c, 0.8 * k); PicC(cx, cy, h * 1.1, h * 1.1, "glow-white", c, 0.16 * k); ui_add = 0; };
+// the catalog (the site's tokens/relics.ts): id, name, kind, rarity, picture, its width by its height, what for; a tournament's own name, rarity and light go over it.
+// (Its 3D trophy from the site's library: not here, a menu can't fetch a model. It hangs as its medal, as it does in the original till its model's in.)
+string rl_cat[5] = {"beta-tester|Beta Tester|EVENT|1|beta-tester|0.654|Played 10+ games during the QWLeague beta.", "tournament-trophy|Tournament Trophy|TOURNAMENT|3|gold-medal|0.483|Won a QWLeague tournament.",
+"gold-medal|Gold Medal|TOURNAMENT|3|gold-medal|0.483|Won a division of a QWLeague tournament.", "silver-medal|Silver Medal|TOURNAMENT|2|silver-medal|0.471|Finished 2nd in a QWLeague tournament.", "bronze-medal|Bronze Medal|TOURNAMENT|1|bronze-medal|0.5125|Finished 3rd in a QWLeague tournament."};
+string rk_art, rk_name, rk_kind, rk_for; float rk_rar, rk_asp; vector rk_c;
+void(float r) RelicLook = {      // row r as it hangs; 0: the one a locked place holds
+	local float i;
+	local string s;
+	s = r ? JS(r, "relic_id") : "beta-tester"; if (s == "") s = JS(r, "id"); for (i = 0; i < 4 && Part(rl_cat[i], 0) != s; i++) {} if (i == 4 && Part(rl_cat[4], 0) != s) i = 0;
+	rk_name = Part(rl_cat[i], 1); rk_kind = Part(rl_cat[i], 2); rk_rar = stof(Part(rl_cat[i], 3)); rk_art = Part(rl_cat[i], 4); rk_asp = stof(Part(rl_cat[i], 5)); rk_for = Part(rl_cat[i], 6); if (!r) return;
+	s = JS(r, "name"); if (s != "") rk_name = s; s = JS(r, "rarity"); i = s == "rare" ? 1 : s == "epic" ? 2 : s == "legendary" ? 3 : 0; if (i) rk_rar = i; s = JS(r, "context"); if (s != "") rk_for = s;
+	s = JS(r, "light"); rk_c = (strlen(s) == 7 && substring(s, 0, 1) == "#") ? HexRGB(substring(s, 1, 6)) : rk_rar == 3 ? '0.949 0.757 0.306' : rk_rar == 2 ? '0.655 0.545 0.980' : '0.376 0.647 0.980';
+};
 // its model as the original client drew it, all the way round (tools/bakerelic.py): RT_N of it, RT_COLS across the sheet, a cell RT_W by RT_H with its foot RT_FOOT down when it's 330 tall
 const float RT_N = 180, RT_COLS = 15, RT_W = 224, RT_H = 341, RT_FOOT = 309;
 float(string id) RelicTurns = { return id == "beta-tester"; };
@@ -247,7 +260,7 @@ void(string id, float cx, float base, float h, float lit, float a, float seed) R
 		if (lit <= 0) { RelicCell(h / 330, cx, base, w, C_BG, 0.85 * a); return; }
 		RelicCell(h / 330, cx, base, turn < 0.5 ? w : Mod(w + 1, RT_N), '1 1 1' * (0.45 + 0.55 * lit), a); if (fabs(turn - 0.5) < 0.49) RelicCell(h / 330, cx, base, turn < 0.5 ? Mod(w + 1, RT_N) : w, '1 1 1' * (0.45 + 0.55 * lit), a * (turn < 0.5 ? turn : 1 - turn)); return;
 	}
-	turn = 0.5 * sin(ui_t * 0.45 + seed); w = h * 0.654 * fabs(cos(turn)); id = strcat("relics/", id);
+	turn = 0.5 * sin(ui_t * 0.45 + seed); w = h * rk_asp * fabs(cos(turn)); id = strcat("relics/", id);
 	PicT(V2(cx - w / 2, base - h), V2(w, h), id, lit > 0 ? C_WHITE : C_BG, lit > 0 ? a : 0.85 * a); if (lit > 0) { ui_add = 1; PicT(V2(cx - w / 2, base - h), V2(w, h), id, C_WHITE, 0.12 * (0.5 + 0.5 * sin(turn * 3)) * lit * a); ui_add = 0; }
 };
 float(float at, float dur) RoomIn = { return OutCubic(Clamp01((ui_t - rl_t0 - at) / dur)); };
@@ -255,19 +268,19 @@ void() RelicsTab = {
 	local float s, a, n, i, cx, cy, fw, k, px, h, id, e, o, y, r, has, j;
 	local vector c;
 	local string t;
-	s = Get(UserPath("/relics"), 60); a = J(D(s), "items"); n = JLen(a); rl_sel = bound(0, rl_sel, max(0, n - 1)); fw = max(CW, CH * 16 / 9); cx = CW / 2; cy = CH * 0.44; c = '0.376 0.647 0.980'; r = JAt(a, rl_sel);
+	s = Get(UserPath("/relics"), 60); a = J(D(s), "items"); n = JLen(a); rl_sel = bound(0, rl_sel, max(0, n - 1)); fw = max(CW, CH * 16 / 9); cx = CW / 2; cy = CH * 0.44; r = JAt(a, rl_sel); RelicLook(r); c = rk_c;
 	if (rl_t0 < view_t0) { rl_t0 = view_t0; rl_yaw = 0; he_touch = -100; he_drag = 0; }
 	if (he_drag) { i = MouseX(); rl_yaw += (i - he_dx) * 0.45; he_dx = i; he_touch = ui_t; } else if (ui_t - he_touch > 4) rl_yaw += 18 * min(ui_dt, 0.1); rl_yaw = Mod(rl_yaw + 3600, 360);
 	ui_add = 1; PicC(cx, cy, fw * 0.55, CH * 0.8, "glow-white", n ? c : C_ACCENT, 0.1 * RoomIn(0, 1.2)); ui_add = 0; j = 0;
 	for (i = 0; i < 4; i++) {
-		k = Part("1|2|0|3", i) == "" ? 0 : stof(argv(i)); px = cx + fw * (k == 0 ? -0.3 : k == 1 ? -0.17 : k == 2 ? 0.17 : 0.3); h = CH * 0.2 * ((k == 0 || k == 3) ? 0.6 : 0.75); if (j == rl_sel) j++; has = (n && j < n); id = has ? Do(PP_REL, "", j) : 0; o = PushA(RoomIn(0.3 + 0.8 * fabs(px - cx) / fw, 0.9)); e = id ? HotK(id) : 0;
-		RelicLight(px, cy - CH * 0.02, h, has ? c : '0.227 0.227 0.275', (has ? 0.45 + 0.35 * e : 0.25) * RoomIn(0, 1.2)); RelicArt(has ? JS(JAt(a, j), "relic_id") : "beta-tester", px, cy - CH * 0.02 + h / 2, h * (1 + 0.06 * e), has ? 0.55 + 0.45 * e : 0, 0.75 + 0.25 * e, 11 + k * 5);
+		k = Part("1|2|0|3", i) == "" ? 0 : stof(argv(i)); px = cx + fw * (k == 0 ? -0.3 : k == 1 ? -0.17 : k == 2 ? 0.17 : 0.3); h = CH * 0.2 * ((k == 0 || k == 3) ? 0.6 : 0.75); if (j == rl_sel) j++; has = (n && j < n); RelicLook(has ? JAt(a, j) : 0); id = has ? Do(PP_REL, "", j) : 0; o = PushA(RoomIn(0.3 + 0.8 * fabs(px - cx) / fw, 0.9)); e = id ? HotK(id) : 0;
+		RelicLight(px, cy - CH * 0.02, h, has ? rk_c : '0.227 0.227 0.275', (has ? 0.45 + 0.35 * e : 0.25) * RoomIn(0, 1.2)); RelicArt(rk_art, px, cy - CH * 0.02 + h / 2, h * (1 + 0.06 * e), has ? 0.55 + 0.45 * e : 0, 0.75 + 0.25 * e, 11 + k * 5);
 		if (id) Hit(id, V2(px - h * 0.45, cy - CH * 0.02 - h * 0.6), V2(h * 0.9, h * 1.2)); PopA(o); j++;
 	}
 	if (n) {
-		e = RoomIn(0.5, 1); h = CH * 0.36; RelicLight(cx, cy, h, c, 1); t = JS(r, "relic_id"); if (t == "") t = JS(r, "id"); y = cy + h / 2 + CH * 0.04 * (1 - e); RelicArt(t, cx, y, h, 1, e, 3); if (RelicTurns(t)) HitQuiet(Do(PP_RTURN, "", 0), V2(cx - h / 2, y - h), V2(h, h));
-		e = RoomIn(0.8, 0.7); o = PushA(e); y = cy + h * 0.62 + 28 * W + 16 * W * (1 - e); LabelC(cx, y, "RARE  -  EVENT", 10 * W, 0.35, c); HeadC(cx, y + 20 * W, strtoupper(JS(r, "name") == "" ? strreplace("-", " ", t) : JS(r, "name")), 40 * W, C_WHITE);
-		BodyC(cx, y + 72 * W, JS(r, "context") == "" ? "Played 10+ games during the QWLeague beta." : JS(r, "context"), 14 * W, C_FG2); LabelC(cx, y + 124 * W, strcat("EARNED  ", Month(stof(substring(On(r, "earned_at"), 5, 2)), 1), " ", substring(On(r, "earned_at"), 0, 4)), 9 * W, 0.35, C_DIM); PopA(o);
+		e = RoomIn(0.5, 1); h = CH * 0.36; RelicLook(r); RelicLight(cx, cy, h, c, 1); t = rk_art; y = cy + h / 2 + CH * 0.04 * (1 - e); RelicArt(t, cx, y, h, 1, e, 3); if (RelicTurns(t)) HitQuiet(Do(PP_RTURN, "", 0), V2(cx - h / 2, y - h), V2(h, h));
+		e = RoomIn(0.8, 0.7); o = PushA(e); y = cy + h * 0.62 + 28 * W + 16 * W * (1 - e); LabelC(cx, y, strcat(Part("RARE|RARE|EPIC|LEGENDARY", rk_rar), "  -  ", rk_kind), 10 * W, 0.35, c); THead(); HeadC(cx, y + 20 * W, Fit(strtoupper(rk_name), 40 * W, 900 * W), 40 * W, C_WHITE);
+		BodyC(cx, y + 72 * W, rk_for, 14 * W, C_FG2); LabelC(cx, y + 124 * W, strcat("EARNED  ", Month(stof(substring(On(r, "earned_at"), 5, 2)), 1), " ", substring(On(r, "earned_at"), 0, 4)), 9 * W, 0.35, C_DIM); PopA(o);
 	}
 	y = SUB_END + 14 * W; o = PushA(RoomIn(0.2, 0.6)); Label(V2(70 * W, y), "TROPHY ROOM", 10 * W, 0.45, C_DIM); THead(); TextAt(V2(70 * W, y + 20 * W), pf_who, 34 * W, C_WHITE); k = TextW(pf_who, 34 * W); TextAt(V2(70 * W + k, y + 20 * W), "'S RELICS", 34 * W, C_WHITE);
 	if (D(s)) Label(V2(70 * W, y + 64 * W), strcat(Count(n, "RELIC", "RELICS"), "  -  ", ftos(n ? rl_sel + 1 : 0), strcat(" OF ", ftos(n))), 10 * W, 0.3, C_FG2); PopA(o);
@@ -281,8 +294,8 @@ void() RelicsTab = {
 
 float(float i, float g) InGroup = {      // the kind's groups, as the client has them
 	if (it_kind[i] == K_AVATAR) return g == 0 ? i < 5 : g == 1 ? i >= 5 : 0;
-	if (it_kind[i] == K_COVER) return g == 3 ? it_leg[i] : (!it_leg[i] && it_tier[i] == (g == 0 ? "premium" : g == 1 ? "living" : "static"));
-	return g < 3 && it_tier[i] == (g == 0 ? "signature" : g == 1 ? "standard" : "basic");
+	if (it_kind[i] == K_COVER) return g == 3 ? !it_sea[i] : (it_sea[i] && it_tier[i] == (g == 0 ? "premium" : g == 1 ? "living" : "static"));
+	return g < 2 && it_sea[i] == 2 - g;
 };
 float cu_seen;
 void() CustomTab = {
@@ -290,8 +303,8 @@ void() CustomTab = {
 	local string s;
 	local vector p, lit;
 	if (cu_t0 != view_t0) { cu_t0 = view_t0; he_yaw = 0; he_drag = 0; he_touch = -100; if (cu_view == pg_sub[SCR_PROFILE] + 1 || ui_t - cu_seen > 0.3) { cu_try = -1; he_try = -1; WaClear(); } cu_view = pg_sub[SCR_PROFILE] + 1; } cu_seen = ui_t;
-	if (pg_sub[SCR_PROFILE] == 1) { HeroTab(); return; }
-	OwnedRead(); x = 68; right = CW - 68; top = SUB_END + 22 * W; bot = PB - 22 * W; wk = 290 * W; id = DYN + act_n; for (i = 0; i < 3; i++) Do(PP_KIND, "", i); h = 48 * W;
+	if (HeroOn() && pg_sub[SCR_PROFILE] == 1) { HeroTab(); return; }
+	OwnedRead(); x = 68; right = CW - 68; top = (HeroOn() ? SUB_END : BAR_H) + 22 * W; bot = PB - 22 * W; wk = 290 * W; id = DYN + act_n; for (i = 0; i < 3; i++) Do(PP_KIND, "", i); h = 48 * W;
 	for (i = 0; i < 3; i++) { if (i == cu_kind) continue; p = V2(x, top + i * (h + 6 * W)); o = PushA(ViewIn(1 + i, 0.03, 0.5)); Grow(id + i, p, V2(wk, h)); Box(p, V2(wk, h), Hot(id + i) ? C_BOXHOT : C_BOX); GrowEnd(); PopA(o); }
 	PickedRow(id + cu_kind, V2(x, top + Glide(2, cu_kind * (h + 6 * W))), V2(wk, h), 1);
 	for (i = 0; i < 3; i++) {
@@ -314,7 +327,7 @@ void() CustomTab = {
 	y = top + 66 * W; Clip(V2(gx - 10 * W, y - 6 * W), V2(gw + 20 * W, bot - y + 6 * W)); y -= sc_pos; tw = 112 * W; th = k == K_COVER ? tw * 4 / 3 : tw; cols = max(1, floor((gw + 10 * W) / (tw + 10 * W))); shown = 0;
 	for (g = 0; g < 4; g++) {
 		c = 0; n = 0; for (i = 0; i < ITEMS; i++) n += (it_kind[i] == k && it_own[i] && InGroup(i, g)); if (!n) continue;
-		if (shown) y += 16 * W; s = Part(cu_kind == 0 ? "STARTER|SEASON 1" : cu_kind == 1 ? "PREMIUM|LIVING|STATIC|LEGACY" : "SIGNATURE|STANDARD|BASIC", g); Label(V2(gx, y), s, 10 * W, 0.3, C_FG2); LabelR(gx + gw, y, ftos(n), 10 * W, 0.2, C_DIM); Hair(V2(gx, y + CapH(10 * W) + 10 * W), gw, C_WHITE, 0.055); y += 30 * W;
+		if (shown) y += 16 * W; s = Part(cu_kind == 0 ? "STARTER|SEASON 1" : cu_kind == 1 ? "PREMIUM|LIVING|STATIC|LEGACY" : "SEASON 2|SEASON 1", g); Label(V2(gx, y), s, 10 * W, 0.3, C_FG2); LabelR(gx + gw, y, ftos(n), 10 * W, 0.2, C_DIM); Hair(V2(gx, y + CapH(10 * W) + 10 * W), gw, C_WHITE, 0.055); y += 30 * W;
 		for (i = 0; i < ITEMS; i++) {
 			if (it_kind[i] != k || !it_own[i] || !InGroup(i, g)) continue;
 			p = V2(gx + c * (tw + 10 * W), y);

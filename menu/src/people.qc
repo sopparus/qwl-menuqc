@@ -40,7 +40,7 @@ void(string kicker, string title, string sub) SidePanel = {      // side_b: wher
 };
 void(float y, float foot) SideScrolled = {      // what it holds ended at y, scrolled as it is; its list down to foot
 	side_max = max(0, y + side_sc - foot); side_to = bound(0, side_to, side_max); side_sc = Ease(side_sc, side_to, ui_dt, 14);
-	if (side_sc < side_max - 1) Pic(V2(side_b_x, foot - 48 * W), V2(500 * W, 48 * W), "shade-bottom", 0.9);
+	if (side_to < side_max - 1) Pic(V2(side_b_x, foot - 48 * W), V2(500 * W, 48 * W), "shade-bottom", 0.9);
 };
 
 // --- toasts
@@ -298,7 +298,7 @@ void() ChatPanel = {
 	}
 	PopA(o); ClipEnd(); side_max = max(0, tot + 12 * W - (foot - p_y));
 	if (ch_foot) { side_to = side_max; if (ch_foot == 2) side_sc = side_max; ch_foot = 0; }
-	side_to = bound(0, side_to, side_max); side_sc = Ease(side_sc, side_to, ui_dt, 14); if (side_sc < side_max - 1) Pic(V2(p_x, foot - 48 * W), V2(500 * W, 48 * W), "shade-bottom", 0.9);
+	side_to = bound(0, side_to, side_max); side_sc = Ease(side_sc, side_to, ui_dt, 14); if (side_to < side_max - 1) Pic(V2(p_x, foot - 48 * W), V2(500 * W, 48 * W), "shade-bottom", 0.9);
 	Fill(V2(x, foot), V2(w, 1), C_WHITE, 0.03);
 	if (api_down) LabelFit(V2(x + 4 * W, foot + 15 * W - CapH(8.5 * W) / 2), "RECONNECTING  -  MESSAGES TO YOU MAY NOT ARRIVE", 8.5 * W, 0.25, w, C_LOSS);
 	else if (!on) { tf = F_DISP; ttr = 0.25; TextAt(V2(x + 4 * W, foot + 15 * W - CapH(8.5 * W) / 2), Fit(strcat(ch_name, " IS OFFLINE  -  MESSAGES WON'T ARRIVE"), 8.5 * W, w), 8.5 * W, C_DIM); }

@@ -151,9 +151,9 @@ string() LadderSeasons = {      // the dropdown's: the one on now, then the old 
 	local float a, i, n;
 	local string s;
 	a = J(D(Get("/api/seasons", 600)), "items"); n = JLen(a); s = ""; se_off = n > 0;
-	for (i = 0; i < n; i++) { s = strcat(s, i ? "|" : "", strcat("SEASON ", ftos(JF(JAt(a, i), "number")))); if (JF(JAt(a, i), "active")) se_off = 0; }
+	for (i = 0; i < n; i++) { s = strcat(s, i ? "|" : "", SeasonName(JAt(a, i))); if (JF(JAt(a, i), "active")) se_off = 0; }
 	if (se_off) return strcat("CURRENT|", s);
-	i = JF(J(D(Get("/api/season", 300)), "season"), "number"); return s != "" ? s : i ? strcat("SEASON ", ftos(i)) : "SEASON";
+	i = J(D(Get("/api/season", 300)), "season"); return s != "" ? s : JF(i, "number") ? SeasonName(i) : "SEASON";
 };
 float(string opt, float from) SeasonPicked = {      // the id picked in a dropdown of them, the first at `from`; 0 the one on now
 	local float a, i;
@@ -307,7 +307,7 @@ void() LadderPage = {
 	s = Get(LadderPath(), 45); d = D(s); a = J(d, "items"); n = JLen(a);
 	o = PushA(HeadIn_(0, 0, 0.6)); y = BAR_H + 26;
 	i = J(D(Get("/api/season", 300)), "season");
-	t = Part(LadderSeasons(), Opt("lseason")); if (!season) t = JF(i, "number") ? strcat("SEASON ", ftos(JF(i, "number"))) : D(Get("/api/season", 300)) ? "OFF SEASON" : "SEASON";
+	t = Part(LadderSeasons(), Opt("lseason")); if (!season) t = JF(i, "number") ? SeasonName(i) : D(Get("/api/season", 300)) ? "OFF SEASON" : "SEASON";
 	Label(V2(m, y), strcat(t, "  -  ", Part(continents, Opt("lregion"))), 12, 0.3, C_ACCENT); y += CapH(12) + 14;
 	if (!season && JF(i, "ends_at")) {
 		left = SecsIn(Get("/api/season", 300), i, "ends_at"); span = left - SecsIn(Get("/api/season", 300), i, "starts_at"); e = span > 0 ? Clamp01(1 - left / span) : 1;

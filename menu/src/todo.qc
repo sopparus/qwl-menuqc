@@ -3,7 +3,9 @@
 // --- where the pages' own presses, answers and overlays go
 
 void() PagesOver = {
-	if (over_was == "rename") RenameBox(over_k);
+	if (over_was == "quit") QuitBox(over_k);
+	else if (over_was == "overlap") OverlapBox(over_k);
+	else if (over_was == "rename") RenameBox(over_k);
 	else if (over_was == "show") ShowRoom(over_k);
 	else if (over_was == "clan") ClanAsk(over_k);
 	else if (over_was == "off") CallOff(over_k);
@@ -25,7 +27,7 @@ void() PagesOver = {
 void(string n) PagesOpt = { if (CustomOpt(n)) return; if (n == "stype") OptSet("stype_set", 1); };
 void() PagesTab = { cu_try = -1; he_try = -1; sp_tier = 0; };
 void(float k, string s, float f) PagesPress = {
-	if (RoomPress(k, s, f)) return; if (SignPress(k, s, f)) return; if (VoicePress(k)) return;
+	if (RoomPress(k, s, f)) return; if (SignPress(k, s, f)) return; if (VoicePress(k)) return; if (k == OV_GO) { OvGo(); return; }
 	if (PlayPress(k, s, f)) return;
 	if (CustomPress(k, s, f)) return;
 	if (OrbPress(k, s, f)) return;
@@ -57,6 +59,7 @@ float(string n) PagesEnter = {      // ENTER in a field: 1 it did something
 };
 float() PagesEsc = { return CommentsEsc(); };      // ESC shuts what's open on the page first
 float(float key) PagesOverKey = { if (over == "orb") return OrbKey(key);
+	if (over == "overlap" && (key == K_ENTER || key == 172)) { OvGo(); return 1; }
 	if (over == "cuask" && (key == K_ENTER || key == 172)) { CustomPress(CU_GO, "yes", 0); return 1; }
 	if (over == "smaps" && (key == K_LEFT || key == K_RIGHT)) { sm_tab = Mod(sm_tab + (key == K_RIGHT ? 1 : -1), max(1, JLen(J(D(Get("/api/season/maps", 600)), "modes")))); Sound("tick"); return 1; }
 	if (over == "show" && (key == K_LEFT || key == K_RIGHT)) { ShowStep(key == K_LEFT ? -1 : 1); return 1; }

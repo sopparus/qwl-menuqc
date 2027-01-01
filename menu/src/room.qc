@@ -212,7 +212,7 @@ void(float clear, float e) LobbyChat = {
 	}
 	em_first = 0; ClipEnd();
 	if (tot == 0) { TBody(); ParaMid(p_x + 200, p_y + (h - 18) / 2, all ? "Say hi to everyone in the lobby." : "Only your team sees this.", 12.5, 340, 18, 3, C_DIM); }
-	else if (lc_sc < lc_max - 1) { len = PushA(0.8); PicT(p + V2(0, h - 28), V2(400, 28), "shade-bottom", C_WHITE, 1); PopA(len); }
+	else if (lc_to < lc_max - 1) { len = PushA(0.8); PicT(p + V2(0, h - 28), V2(400, 28), "shade-bottom", C_WHITE, 1); PopA(len); }
 	p_y += h; fld_px = 11.5; fld_max = 200; Field("lobby", p + V2(14, 6), V2(w - 46, 32), all ? "Say something to everyone..." : "Say something to your team..."); fld_px = 0;
 	len = strlen(Fld("lobby")); id = Do(LC_SEND, "", 0); c = V2(p_x + 14 + w - 40, p_y + 6); Nine(c, V2(40, 32), 8, "rr-white", len ? (Hot(id) ? C_HOT : C_ACCENT) : C_S3, 1); PicT(c + '12 8 0', '16 16 0', "icon-chevron", len ? C_WHITE : C_FAINT, 1); if (len) Hit(id, c, V2(40, 32));
 	PopA(o);

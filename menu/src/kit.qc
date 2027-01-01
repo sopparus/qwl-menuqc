@@ -100,6 +100,7 @@ float(string n) Opt = { return opt_val[OptAt(n)]; };
 void(string n, float v) OptSet = { opt_val[OptAt(n)] = v; };
 
 string(string s, float i) Part = { tokenizebyseparator(s, "|"); return argv(i); };
+string(float o) SeasonName = { return JS(o, "name") != "" ? strtoupper(JS(o, "name")) : strcat("SEASON ", ftos(JF(o, "number"))); };      // (the number counts the beta's too)
 float(string s) Parts = { return s == "" ? 0 : tokenizebyseparator(s, "|"); };
 
 // --- the brain's answers, kept: asked for as a page draws, again when they're old. A key is a path.
@@ -359,6 +360,7 @@ float(vector p, vector z) Moves = {
 	local vector q, e; if (an_live) return an_live > 0;
 	q = SP(p); e = SP(p + z); return ui_mouse_x >= q_x && ui_mouse_y >= q_y && ui_mouse_x < e_x && ui_mouse_y < e_y;
 };
+float(string id) FrameInner = { local float i; id = strcat(" ", id, " "); i = strstrofs(frame_inner, id); return i < 0 ? 0.6 : stof(substring(frame_inner, i + strlen(id), 5)); };      // its ring's inner edge, of its picture: the portrait's
 void(float cx, float cy, float d, string id) FrameArt = {
 	local string n; local float w; n = strcat("anim/", id);
 	if (!Moves(V2(cx - d / 2, cy - d / 2), V2(d, d)) || !AnimAt(id)) { PicC(cx, cy, d, d, strcat("frames/", id), C_WHITE, 1); return; }
@@ -375,7 +377,7 @@ void(vector p, vector z, string cover) CoverArt = {
 };
 void(vector p, float sz, string id, string frame) Portrait = {      // round, its frame over it
 	Face(p, sz, id, 0);
-	if (substring(frame, 0, 6) == "frame-") FrameArt(p_x + sz / 2, p_y + sz / 2, sz / 0.6, frame);
+	if (substring(frame, 0, 6) == "frame-") FrameArt(p_x + sz / 2, p_y + sz / 2, sz / FrameInner(frame), frame);
 };
 void(vector p, vector z, string cover) Cover = { CoverArt(p, z, cover == "" ? "cover-2" : cover); };
 void(vector p, vector z, float mvp) Slip = {

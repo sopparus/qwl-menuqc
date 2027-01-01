@@ -80,7 +80,7 @@ string sr_map[SERIES];
 float  sr_mid[SERIES], ss_report;       // the maps' reports, the series' (0: not in yet)
 float  sr_win[SERIES], sr_fus[SERIES], sr_fthem[SERIES], sr_ff[SERIES];   // 1 yours, 2 theirs, 0 not played; ff: by forfeit
 float  t_conn;                     // the match's server to be joined by then (0: not said)
-float  away_id;                    // stepped out of the stalled way into this match: the menu meanwhile
+float  away_id;                    // stepped out of the way into this match: your game or the menu meanwhile
 float  t_ready, t_ready_win, t_vote, t_vote_win;           // deadlines, on ui_t's clock, and their windows
 string ss_city, ss_region;
 float  ss_team, ss_custom, map_running;    // your side as the server counts (1, 2); a Custom round's lobby
@@ -302,7 +302,13 @@ string() Stalled = {
 	  : (WayIn() && ui_t - join_at > 30 && !Off()) ? "STILL CONNECTING TO ITS SERVER" : "";
 	if (w == "") return "";
 	n = (ss_status == "active" && t_conn) ? max(0, t_conn - ui_t) : -1;
-	return strcat(w, n >= 0 ? strcat("  -  JOIN WITHIN ", Clock(n)) : "", "  -  ESC TO WAIT IN THE MENU");
+	return strcat(w, n >= 0 ? strcat("  -  JOIN WITHIN ", Clock(n)) : "", clientstate() == 2 ? "  -  ESC TO GO BACK TO YOUR GAME" : "  -  ESC TO WAIT IN THE MENU");
+};
+float() Away = { return ss_id && away_id == ss_id && (q_state >= Q_READY && (q_state <= Q_LOBBY || WayIn())); };
+void(float open) MenuShow;
+void() StepAway = {      // ready and waiting on the others: to the game you're in, else the menu (everyone in, you're brought back: main.qc). Past that only once it's stalled
+	if (q_state != Q_READY && Stalled() == "") return;
+	away_id = ss_id; Sound("back"); if (clientstate() == 2) MenuShow(0);
 };
 float() RejoinLeft = { return (!lf_at || lf_unseen) ? -1 : max(0, (lf_early ? LEFT_WAIT - lf_used : LEFT_FORFEIT) - (ui_t - lf_at)); };
 string() RejoinSay = {
